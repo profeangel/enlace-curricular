@@ -85,7 +85,7 @@
       font-size: 11.2px; color: var(--text-muted); font-weight: 500;
       white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
     }
-    @media (max-width: 1240px) {
+    @media (max-width: 1380px) {
       .brand small { display: none; }
     }
 
@@ -138,6 +138,22 @@
     }
     .view-tab:hover { color: var(--text); background: rgba(30, 58, 95, 0.06); }
     .view-tab.active { background: var(--primary); color: #ffffff; }
+    .btn-suggestions {
+      height: 32px;
+      padding: 0 10px;
+      gap: 6px;
+      font-size: 12px;
+      background: var(--surface);
+      border-color: var(--border-strong);
+      color: var(--text-muted);
+      flex-shrink: 0;
+    }
+    .btn-suggestions:hover {
+      background: var(--primary-bg);
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+    .btn-suggestions svg { flex-shrink: 0; }
 
     /* ===== BUTTONS & INPUTS ===== */
     .btn {
@@ -157,12 +173,12 @@
     .btn-danger { background: var(--danger-bg); color: var(--danger); border-color: #fecaca; }
     .btn-danger:hover { background: #fee2e2; }
 
-    select, input[type="text"], textarea {
+    select, input[type="text"], input[type="email"], textarea {
       font-family: inherit; font-size: 12.5px;
       border: 1px solid var(--border-strong); border-radius: 7px;
       padding: 5px 9px; background: var(--surface); color: var(--text);
     }
-    select:focus, input[type="text"]:focus, textarea:focus {
+    select:focus, input[type="text"]:focus, input[type="email"]:focus, textarea:focus {
       outline: 2px solid rgba(30, 58, 95, 0.22);
       border-color: var(--primary);
     }
@@ -1322,6 +1338,206 @@
       letter-spacing: 0.4px; color: var(--primary);
     }
 
+    .is-hidden { display: none !important; }
+
+    /* ===== CAJA DE SUGERENCIAS (HOME BANNER + MODAL) ===== */
+    .home-suggest-banner {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-left: 3.5px solid var(--primary);
+      border-radius: var(--radius);
+      padding: 14px 16px;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+    }
+    .home-suggest-copy {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      min-width: 0;
+    }
+    .home-suggest-kicker {
+      font-size: 10.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--primary);
+    }
+    .home-suggest-copy h3 {
+      margin: 0;
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--text);
+    }
+    .home-suggest-copy p {
+      margin: 0;
+      font-size: 12.6px;
+      color: var(--text-muted);
+      line-height: 1.45;
+    }
+    .home-suggest-actions {
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+    }
+
+    .modal-suggestions {
+      max-width: 560px;
+    }
+    #formSugerencias {
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+      flex: 1 1 auto;
+      overflow: hidden;
+    }
+    .suggest-intro {
+      margin: 0;
+      font-size: 12.6px;
+      color: var(--text-muted);
+      line-height: 1.45;
+    }
+    .suggest-anon-box {
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px 12px;
+      background: var(--surface-2);
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      transition: background 0.14s, border-color 0.14s;
+    }
+    .suggest-anon-box.is-anon {
+      background: var(--primary-bg);
+      border-color: #bfd0e6;
+    }
+    .suggest-anon-toggle {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      cursor: pointer;
+      user-select: none;
+    }
+    .suggest-anon-toggle input[type="checkbox"] {
+      width: 18px;
+      height: 18px;
+      min-width: 18px;
+      min-height: 18px;
+      margin: 0;
+      accent-color: var(--primary);
+      cursor: pointer;
+    }
+    .suggest-anon-title {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text);
+    }
+    .suggest-privacy-note {
+      margin: 0;
+      padding-left: 27px;
+      font-size: 11.6px;
+      color: var(--text-muted);
+      line-height: 1.4;
+    }
+    .suggest-anon-box.is-anon .suggest-privacy-note {
+      color: var(--primary);
+      font-weight: 600;
+    }
+    .suggest-contact-box {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: var(--surface);
+    }
+    .suggest-field-hint {
+      font-size: 11px;
+      color: var(--text-light);
+    }
+    .suggest-textarea {
+      width: 100%;
+      min-height: 112px;
+      resize: vertical;
+      line-height: 1.45;
+      padding: 8px 10px;
+    }
+    .suggest-meta-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 11.2px;
+      color: var(--text-light);
+    }
+    .suggest-counter.is-warn { color: var(--warn); font-weight: 600; }
+    .suggest-counter.is-ok { color: var(--success); font-weight: 600; }
+    .suggest-opt-check {
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+      font-size: 12px;
+      color: var(--text-muted);
+      cursor: pointer;
+      user-select: none;
+      line-height: 1.4;
+    }
+    .suggest-opt-check input[type="checkbox"] {
+      width: 16px;
+      height: 16px;
+      min-width: 16px;
+      margin: 2px 0 0;
+      accent-color: var(--primary);
+      cursor: pointer;
+    }
+    .suggest-hp {
+      position: absolute;
+      left: -9999px;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      opacity: 0;
+      pointer-events: none;
+    }
+    .suggest-status {
+      border-radius: 8px;
+      padding: 10px 12px;
+      font-size: 12.4px;
+      line-height: 1.45;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      border: 1px solid var(--border);
+    }
+    .suggest-status.is-success {
+      background: var(--success-bg);
+      border-color: #86efac;
+      color: var(--success);
+    }
+    .suggest-status.is-error {
+      background: var(--danger-bg);
+      border-color: #fecaca;
+      color: var(--danger);
+    }
+    .suggest-status.is-info {
+      background: var(--primary-bg);
+      border-color: #bfd0e6;
+      color: var(--primary);
+    }
+    .suggest-fallback-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+    .suggest-fallback-actions a.btn {
+      text-decoration: none;
+    }
+
     .toast {
       position: fixed; bottom: 18px; left: 50%; transform: translateX(-50%);
       background: var(--text); color: #ffffff; padding: 9px 16px; border-radius: 8px;
@@ -1580,18 +1796,23 @@
         align-items: center;
       }
       .topbar-left {
-        width: 100%;
-        flex: 1 1 100%;
-        justify-content: space-between;
+        width: auto;
+        flex: 1 1 auto;
+        justify-content: flex-start;
         gap: 8px;
         flex-wrap: nowrap;
+        min-width: 0;
       }
       .brand {
         min-width: 0;
-        flex: 1 1 auto;
+        flex: 0 1 auto;
       }
       .subject-dd {
         flex-shrink: 0;
+      }
+      .btn-suggestions {
+        order: 2;
+        min-height: 34px;
       }
       .view-tabs {
         width: 100%;
@@ -1913,6 +2134,14 @@
       .graph-tone-chip {
         display: none;
       }
+      .home-suggest-banner {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+      .home-suggest-actions,
+      .home-suggest-actions .btn {
+        width: 100%;
+      }
       .form-grid-2 {
         grid-template-columns: 1fr;
       }
@@ -1926,27 +2155,45 @@
       .sidebar.collapsed {
         width: 100vw;
       }
+      .subject-range-badge {
+        display: none;
+      }
     }
 
     @media (max-width: 480px) {
+      .topbar {
+        padding: 7px 10px;
+        gap: 6px;
+      }
+      .topbar-left {
+        gap: 6px;
+      }
       .brand {
-        gap: 7px;
+        gap: 6px;
       }
       .brand-logo {
-        width: 24px;
-        height: 24px;
+        width: 22px;
+        height: 22px;
       }
       .brand h1 {
-        font-size: 15.5px;
+        font-size: 14.5px;
       }
       .subject-dd .dd-trigger {
         padding: 4px 7px;
-        font-size: 11.5px;
+        font-size: 11px;
+        gap: 4px;
+        min-height: 30px;
+      }
+      .btn-suggestions {
+        padding: 0 8px;
+        min-height: 30px;
+        height: 30px;
+        font-size: 11.2px;
         gap: 4px;
       }
-      .subject-range-badge {
-        font-size: 9.5px;
-        padding: 1px 5px;
+      .btn-suggestions svg {
+        width: 12px;
+        height: 12px;
       }
     }
   </style>
@@ -1991,6 +2238,13 @@
         <button class="view-tab" data-view="compare">Comparar</button>
         <button class="view-tab" data-view="graph">Mapa de Relaciones</button>
       </nav>
+
+      <button type="button" class="btn btn-suggestions" id="btnSugerencias" data-action="open-suggestions" title="Enviar sugerencias sobre asignaturas, OA o mejoras">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
+        </svg>
+        <span>Sugerencias</span>
+      </button>
     </header>
 
     <!-- BARRA COMPACTA CON 4 DESPLEGABLES (~44px, OCULTA EN INICIO) -->
@@ -2159,6 +2413,83 @@
         <button type="button" class="btn" id="btnCancelCardModal">Cancelar</button>
         <button type="button" class="btn btn-primary" id="btnSaveCardModal">Guardar cambios</button>
       </div>
+    </div>
+  </div>
+
+  <!-- MODAL: CAJA DE SUGERENCIAS -->
+  <div class="modal-backdrop" id="modalSugerencias" role="dialog" aria-modal="true" aria-labelledby="modalSugerenciasTitle">
+    <div class="modal modal-suggestions">
+      <div class="modal-head">
+        <h3 id="modalSugerenciasTitle">Caja de sugerencias</h3>
+        <button type="button" class="btn btn-sm" id="btnCloseSugerenciasModal" aria-label="Cerrar caja de sugerencias">✕</button>
+      </div>
+      <form id="formSugerencias" novalidate>
+        <div class="modal-body">
+          <p class="suggest-intro">
+            Ayúdanos a priorizar próximos tramos, nuevas asignaturas, ajustes en prerrequisitos de Objetivos de Aprendizaje o mejoras en la plataforma.
+          </p>
+
+          <div class="suggest-anon-box" id="boxSugerenciaAnonima">
+            <label class="suggest-anon-toggle" for="chkSugerenciaAnonima">
+              <input type="checkbox" id="chkSugerenciaAnonima" />
+              <span class="suggest-anon-title">Enviar de forma anónima</span>
+            </label>
+            <p class="suggest-privacy-note" id="txtSugerenciaPrivacidad">
+              Solo se usarán para responderte o avisarte sobre tu sugerencia. Si prefieres, activa el envío anónimo.
+            </p>
+          </div>
+
+          <div class="suggest-contact-box" id="boxSugerenciaContacto">
+            <div class="form-grid-2">
+              <div class="form-row">
+                <label for="inputSugerenciaNombre">Nombre (opcional)</label>
+                <input type="text" id="inputSugerenciaNombre" maxlength="120" autocomplete="name" placeholder="Tu nombre o equipo UTP" />
+              </div>
+              <div class="form-row">
+                <label for="inputSugerenciaCorreo">Correo electrónico (opcional)</label>
+                <input type="email" id="inputSugerenciaCorreo" maxlength="160" autocomplete="email" placeholder="nombre@establecimiento.cl" />
+              </div>
+            </div>
+            <span class="suggest-field-hint">Si prefieres no dejar datos de seguimiento, activa la casilla de envío anónimo.</span>
+          </div>
+
+          <div class="form-row">
+            <label for="selectSugerenciaTipo">Categoría / Tema</label>
+            <select id="selectSugerenciaTipo" required>
+              <option value="Próximas asignaturas (Plan General)">Próximas asignaturas (Plan General)</option>
+              <option value="Tramo 1° a 6° Básico">Tramo 1° a 6° Básico</option>
+              <option value="Relación o prerrequisito de un OA">Relación o prerrequisito de un OA</option>
+              <option value="Mejora de interfaz o funcionamiento">Mejora de interfaz o funcionamiento</option>
+              <option value="Otro comentario">Otro comentario</option>
+            </select>
+          </div>
+
+          <div class="form-row">
+            <label for="txtSugerenciaMensaje">Detalle de la sugerencia</label>
+            <textarea id="txtSugerenciaMensaje" class="suggest-textarea" minlength="10" maxlength="1500" required placeholder="¿Qué asignatura, curso, OA o mejora te ayudaría más al planificar?"></textarea>
+            <div class="suggest-meta-row">
+              <span>Mínimo 10 caracteres · máximo 1500</span>
+              <span class="suggest-counter" id="txtSugerenciaCounter">0 / 1500</span>
+            </div>
+          </div>
+
+          <label class="suggest-opt-check" for="chkSugerenciaContexto">
+            <input type="checkbox" id="chkSugerenciaContexto" checked />
+            <span>Incluir vista actual (<strong id="lblSugerenciaVista">Inicio</strong>) y asignatura activa como referencia técnica (sin datos personales).</span>
+          </label>
+
+          <div class="suggest-hp" aria-hidden="true">
+            <label for="hpSugerenciaWeb">Sitio web</label>
+            <input type="text" id="hpSugerenciaWeb" name="_website" tabindex="-1" autocomplete="off" />
+          </div>
+
+          <div class="suggest-status is-hidden" id="estadoSugerencia" role="status" aria-live="polite"></div>
+        </div>
+        <div class="modal-foot">
+          <button type="button" class="btn" id="btnCancelSugerenciasModal">Cerrar</button>
+          <button type="submit" class="btn btn-primary" id="btnEnviarSugerencia">Enviar sugerencia</button>
+        </div>
+      </form>
     </div>
   </div>
 
@@ -3947,6 +4278,19 @@
             </section>
 
             <section>
+              <div class="home-suggest-banner">
+                <div class="home-suggest-copy">
+                  <span class="home-suggest-kicker">Participación y hoja de ruta</span>
+                  <h3>¿Qué asignatura, tramo o ajuste te gustaría priorizar?</h3>
+                  <p>Envía tus comentarios sobre 1° a 6° Básico, asignaturas pendientes, prerrequisitos de OA o mejoras de uso. Puedes dejar tu contacto o escribir de forma completamente anónima.</p>
+                </div>
+                <div class="home-suggest-actions">
+                  <button type="button" class="btn btn-primary" id="btnHomeSugerencias" data-action="open-suggestions">Enviar sugerencia</button>
+                </div>
+              </div>
+            </section>
+
+            <section>
               <h3 class="home-section-label">Vistas de trabajo</h3>
               <div class="home-views-grid">
                 <article class="home-view-card">
@@ -4150,6 +4494,9 @@
         });
         stage.querySelectorAll("[data-home-subject]").forEach(btn => {
           btn.onclick = () => switchSubject(btn.dataset.homeSubject);
+        });
+        stage.querySelectorAll('[data-action="open-suggestions"]').forEach(btn => {
+          btn.onclick = () => openSuggestionsModal();
         });
       }
 
@@ -5264,6 +5611,367 @@
 
       document.getElementById("btnCloseLegendModal").onclick = closeLegendModal;
       document.getElementById("btnOkLegendModal").onclick = closeLegendModal;
+
+      // ===== CAJA DE SUGERENCIAS (OPCIÓN A: GOOGLE APPS SCRIPT + SHEETS) =====
+      const SUGGESTIONS_CONFIG = {
+        // Pegar aquí la URL /exec obtenida al implementar apps_script_sugerencias.gs como Aplicación web
+        endpointUrl: "https://script.google.com/macros/s/AKfycbwP1erk6RW49DsSnOyn5cnVUQOD8iVkWTwqccqV-zsOnNYMpw_xRaDZaqJCTNANLzdt/exec",
+        githubIssuesUrl: "https://github.com/profeangel/enlace-curricular/issues/new",
+        cooldownMs: 12000,
+        minChars: 10,
+        maxChars: 1500
+      };
+
+      const VIEW_LABELS_SUGGEST = {
+        home: "Inicio",
+        global: "Panorama Global",
+        level: "Planificación Personalizada",
+        compare: "Comparar",
+        graph: "Mapa de Relaciones"
+      };
+
+      let lastSuggestionSentAt = 0;
+
+      function getCurrentViewLabel() {
+        return VIEW_LABELS_SUGGEST[ui.view] || "Inicio";
+      }
+
+      function resolveSuggestionsEndpoint() {
+        try {
+          const isLocalHost = window.location.hostname === "localhost" || window.location.hostname === "127.0.0.1";
+          if (isLocalHost) {
+            const param = new URLSearchParams(window.location.search).get("sugerencias_endpoint");
+            if (param && param.startsWith("/") && !param.startsWith("//")) {
+              return param;
+            }
+          }
+        } catch (e) {}
+        return String(SUGGESTIONS_CONFIG.endpointUrl || "").trim();
+      }
+
+      function isSuggestionsDemoMode() {
+        try {
+          return new URLSearchParams(window.location.search).get("sugerencias_demo") === "1";
+        } catch (e) {
+          return false;
+        }
+      }
+
+      function syncSuggestionsAnonymousUI() {
+        const chk = document.getElementById("chkSugerenciaAnonima");
+        const boxAnon = document.getElementById("boxSugerenciaAnonima");
+        const boxContact = document.getElementById("boxSugerenciaContacto");
+        const inputNombre = document.getElementById("inputSugerenciaNombre");
+        const inputCorreo = document.getElementById("inputSugerenciaCorreo");
+        const privacyTxt = document.getElementById("txtSugerenciaPrivacidad");
+        if (!chk || !boxContact || !inputNombre || !inputCorreo || !privacyTxt) return;
+
+        const isAnon = chk.checked;
+        if (boxAnon) boxAnon.classList.toggle("is-anon", isAnon);
+
+        if (isAnon) {
+          inputNombre.value = "";
+          inputCorreo.value = "";
+          inputNombre.disabled = true;
+          inputCorreo.disabled = true;
+          boxContact.classList.add("is-hidden");
+          privacyTxt.textContent = "Modo anónimo activo: este envío no solicita ni registra tu nombre ni tu correo.";
+        } else {
+          inputNombre.disabled = false;
+          inputCorreo.disabled = false;
+          boxContact.classList.remove("is-hidden");
+          privacyTxt.textContent = "Solo se usarán para responderte o avisarte sobre tu sugerencia. Si prefieres, activa el envío anónimo.";
+        }
+      }
+
+      function updateSuggestionsCounter() {
+        const txt = document.getElementById("txtSugerenciaMensaje");
+        const counter = document.getElementById("txtSugerenciaCounter");
+        if (!txt || !counter) return;
+        const len = txt.value.trim().length;
+        counter.textContent = `${txt.value.length} / ${SUGGESTIONS_CONFIG.maxChars}`;
+        counter.classList.toggle("is-warn", len > 0 && len < SUGGESTIONS_CONFIG.minChars);
+        counter.classList.toggle("is-ok", len >= SUGGESTIONS_CONFIG.minChars);
+      }
+
+      function clearSuggestionsStatus() {
+        const box = document.getElementById("estadoSugerencia");
+        if (!box) return;
+        box.className = "suggest-status is-hidden";
+        box.innerHTML = "";
+      }
+
+      function copySuggestionDraftToClipboard() {
+        const txtEl = document.getElementById("txtSugerenciaMensaje");
+        const tipoEl = document.getElementById("selectSugerenciaTipo");
+        if (!txtEl) return;
+        const tipo = tipoEl ? tipoEl.value : "Sugerencia";
+        const content = `[${tipo}]\n${txtEl.value.trim()}`;
+
+        const onCopied = () => showToast("Texto de la sugerencia copiado al portapapeles.");
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(content).then(onCopied).catch(() => {
+            fallbackCopyText(content, onCopied);
+          });
+        } else {
+          fallbackCopyText(content, onCopied);
+        }
+      }
+
+      function fallbackCopyText(text, onSuccess) {
+        try {
+          const ta = document.createElement("textarea");
+          ta.value = text;
+          ta.setAttribute("readonly", "");
+          ta.style.position = "fixed";
+          ta.style.left = "-9999px";
+          document.body.appendChild(ta);
+          ta.select();
+          const ok = document.execCommand("copy");
+          document.body.removeChild(ta);
+          if (ok && onSuccess) onSuccess();
+        } catch (e) {}
+      }
+
+      function buildGitHubIssueLink() {
+        const tipoEl = document.getElementById("selectSugerenciaTipo");
+        const txtEl = document.getElementById("txtSugerenciaMensaje");
+        const tipo = tipoEl ? tipoEl.value : "Sugerencia";
+        const msg = txtEl ? txtEl.value.trim() : "";
+        const title = encodeURIComponent(`[Sugerencia] ${tipo}`);
+        const body = encodeURIComponent(
+          `Categoría: ${tipo}\nVista: ${getCurrentViewLabel()}\n\nDetalle:\n${msg}`
+        );
+        return `${SUGGESTIONS_CONFIG.githubIssuesUrl}?title=${title}&body=${body}`;
+      }
+
+      function renderSuggestionsStatus(kind, message, showFallbackActions = false) {
+        const box = document.getElementById("estadoSugerencia");
+        if (!box) return;
+        box.className = `suggest-status is-${kind}`;
+        box.innerHTML = "";
+
+        const p = document.createElement("div");
+        p.textContent = message;
+        box.appendChild(p);
+
+        if (showFallbackActions) {
+          const actions = document.createElement("div");
+          actions.className = "suggest-fallback-actions";
+
+          const btnCopy = document.createElement("button");
+          btnCopy.type = "button";
+          btnCopy.className = "btn btn-sm";
+          btnCopy.id = "btnCopiarSugerencia";
+          btnCopy.textContent = "Copiar texto de la sugerencia";
+          btnCopy.onclick = copySuggestionDraftToClipboard;
+
+          const linkIssue = document.createElement("a");
+          linkIssue.className = "btn btn-sm";
+          linkIssue.id = "linkSugerenciaGithub";
+          linkIssue.href = buildGitHubIssueLink();
+          linkIssue.target = "_blank";
+          linkIssue.rel = "noopener noreferrer";
+          linkIssue.textContent = "Reportar en GitHub Issues";
+
+          actions.appendChild(btnCopy);
+          actions.appendChild(linkIssue);
+          box.appendChild(actions);
+        }
+      }
+
+      function openSuggestionsModal() {
+        closeAllDropdowns();
+        const modal = document.getElementById("modalSugerencias");
+        const lblVista = document.getElementById("lblSugerenciaVista");
+        if (lblVista) lblVista.textContent = getCurrentViewLabel();
+        clearSuggestionsStatus();
+        syncSuggestionsAnonymousUI();
+        updateSuggestionsCounter();
+        if (modal) {
+          modal.classList.add("open");
+          const msgEl = document.getElementById("txtSugerenciaMensaje");
+          if (msgEl) msgEl.focus();
+        }
+      }
+
+      function closeSuggestionsModal() {
+        const modal = document.getElementById("modalSugerencias");
+        if (modal) modal.classList.remove("open");
+      }
+
+      async function handleSuggestionsSubmit(event) {
+        event.preventDefault();
+        clearSuggestionsStatus();
+
+        const hpEl = document.getElementById("hpSugerenciaWeb");
+        const chkAnon = document.getElementById("chkSugerenciaAnonima");
+        const inputNombre = document.getElementById("inputSugerenciaNombre");
+        const inputCorreo = document.getElementById("inputSugerenciaCorreo");
+        const selectTipo = document.getElementById("selectSugerenciaTipo");
+        const txtMensaje = document.getElementById("txtSugerenciaMensaje");
+        const chkContexto = document.getElementById("chkSugerenciaContexto");
+        const btnSubmit = document.getElementById("btnEnviarSugerencia");
+
+        // Anti-spam honeypot: descarte silencioso
+        if (hpEl && hpEl.value.trim() !== "") {
+          if (txtMensaje) txtMensaje.value = "";
+          updateSuggestionsCounter();
+          renderSuggestionsStatus("success", "Tu sugerencia fue recibida. Gracias por aportar a Enlace Curricular.");
+          return;
+        }
+
+        const now = Date.now();
+        if (lastSuggestionSentAt > 0 && (now - lastSuggestionSentAt) < SUGGESTIONS_CONFIG.cooldownMs) {
+          const waitSec = Math.ceil((SUGGESTIONS_CONFIG.cooldownMs - (now - lastSuggestionSentAt)) / 1000);
+          renderSuggestionsStatus("info", `Por favor espera ${waitSec} s antes de enviar otra sugerencia.`);
+          return;
+        }
+
+        const mensaje = txtMensaje ? txtMensaje.value.trim() : "";
+        if (mensaje.length < SUGGESTIONS_CONFIG.minChars) {
+          renderSuggestionsStatus("error", `Escribe al menos ${SUGGESTIONS_CONFIG.minChars} caracteres para describir tu sugerencia.`);
+          if (txtMensaje) txtMensaje.focus();
+          return;
+        }
+        if (mensaje.length > SUGGESTIONS_CONFIG.maxChars) {
+          renderSuggestionsStatus("error", `El detalle no puede superar los ${SUGGESTIONS_CONFIG.maxChars} caracteres.`);
+          if (txtMensaje) txtMensaje.focus();
+          return;
+        }
+
+        const isAnon = !!(chkAnon && chkAnon.checked);
+        let nombre = "";
+        let correo = "";
+
+        if (!isAnon) {
+          nombre = inputNombre ? inputNombre.value.trim() : "";
+          correo = inputCorreo ? inputCorreo.value.trim() : "";
+          if (correo && !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(correo)) {
+            renderSuggestionsStatus("error", "El formato del correo electrónico no parece válido. Corrígelo o activa el envío anónimo.");
+            if (inputCorreo) inputCorreo.focus();
+            return;
+          }
+        } else {
+          // Garantía explícita: limpiar en memoria antes de construir el payload
+          if (inputNombre) inputNombre.value = "";
+          if (inputCorreo) inputCorreo.value = "";
+        }
+
+        const payload = {
+          tipo: selectTipo ? selectTipo.value : "Otro comentario",
+          mensaje: mensaje,
+          anonimo: isAnon
+        };
+
+        if (chkContexto && chkContexto.checked) {
+          payload.vista = getCurrentViewLabel();
+          const subjMeta = getSubjectMetaById(activeSubjectId);
+          payload.asignatura = subjMeta ? subjMeta.nombre : activeSubjectId;
+        }
+
+        // En modo anónimo no se incluyen las claves de identidad personal en el payload
+        if (!isAnon) {
+          if (nombre) payload.nombre = nombre;
+          if (correo) payload.correo = correo;
+        }
+
+        const endpoint = resolveSuggestionsEndpoint();
+        const demoMode = isSuggestionsDemoMode();
+
+        if (!endpoint && !demoMode) {
+          renderSuggestionsStatus(
+            "error",
+            "El receptor de sugerencias aún no está conectado en este entorno. Conservamos tu texto para que puedas copiarlo o reportarlo directamente:",
+            true
+          );
+          return;
+        }
+
+        const prevLabel = btnSubmit ? btnSubmit.textContent : "Enviar sugerencia";
+        if (btnSubmit) {
+          btnSubmit.disabled = true;
+          btnSubmit.textContent = "Enviando...";
+        }
+
+        try {
+          if (demoMode && !endpoint) {
+            await new Promise(resolve => setTimeout(resolve, 350));
+          } else {
+            const resp = await fetch(endpoint, {
+              method: "POST",
+              headers: { "Content-Type": "text/plain;charset=utf-8" },
+              body: JSON.stringify(payload),
+              redirect: "follow"
+            });
+
+            if (!resp.ok) {
+              throw new Error(`HTTP ${resp.status}`);
+            }
+
+            const rawText = await resp.text();
+            if (rawText) {
+              try {
+                const parsed = JSON.parse(rawText);
+                if (parsed && parsed.ok === false) {
+                  throw new Error(parsed.error || "El receptor rechazó el envío.");
+                }
+              } catch (jsonErr) {
+                if (!(jsonErr instanceof SyntaxError)) throw jsonErr;
+              }
+            }
+          }
+
+          lastSuggestionSentAt = Date.now();
+          if (txtMensaje) txtMensaje.value = "";
+          if (inputNombre) inputNombre.value = "";
+          if (inputCorreo) inputCorreo.value = "";
+          updateSuggestionsCounter();
+
+          renderSuggestionsStatus(
+            "success",
+            isAnon
+              ? "Sugerencia enviada de forma anónima. Gracias por contribuir a Enlace Curricular; tu trabajo actual en el tablero permanece intacto."
+              : "Sugerencia enviada correctamente. Gracias por contribuir a Enlace Curricular; tu trabajo actual en el tablero permanece intacto."
+          );
+        } catch (err) {
+          renderSuggestionsStatus(
+            "error",
+            "No fue posible enviar la sugerencia en este momento (error de red o del servicio). Conservamos tu mensaje para que puedas copiarlo o reportarlo en GitHub:",
+            true
+          );
+        } finally {
+          if (btnSubmit) {
+            btnSubmit.disabled = false;
+            btnSubmit.textContent = prevLabel;
+          }
+        }
+      }
+
+      const btnSugerenciasEl = document.getElementById("btnSugerencias");
+      if (btnSugerenciasEl) btnSugerenciasEl.onclick = openSuggestionsModal;
+
+      const btnCloseSugEl = document.getElementById("btnCloseSugerenciasModal");
+      if (btnCloseSugEl) btnCloseSugEl.onclick = closeSuggestionsModal;
+
+      const btnCancelSugEl = document.getElementById("btnCancelSugerenciasModal");
+      if (btnCancelSugEl) btnCancelSugEl.onclick = closeSuggestionsModal;
+
+      const modalSugEl = document.getElementById("modalSugerencias");
+      if (modalSugEl) {
+        modalSugEl.addEventListener("click", (e) => {
+          if (e.target === modalSugEl) closeSuggestionsModal();
+        });
+      }
+
+      const chkSugAnonEl = document.getElementById("chkSugerenciaAnonima");
+      if (chkSugAnonEl) chkSugAnonEl.addEventListener("change", syncSuggestionsAnonymousUI);
+
+      const txtSugMsgEl = document.getElementById("txtSugerenciaMensaje");
+      if (txtSugMsgEl) txtSugMsgEl.addEventListener("input", updateSuggestionsCounter);
+
+      const formSugEl = document.getElementById("formSugerencias");
+      if (formSugEl) formSugEl.addEventListener("submit", handleSuggestionsSubmit);
 
       // ===== ACCIONES DE ESCENARIOS Y EXPORTACIÓN =====
       document.getElementById("ddActionSaveConfig").onclick = () => {
@@ -7176,7 +7884,9 @@
       document.addEventListener("keydown", (e) => {
         if (e.key === "Escape") {
           closeAllDropdowns();
-          if (document.getElementById("cardModal").classList.contains("open")) {
+          if (document.getElementById("modalSugerencias").classList.contains("open")) {
+            closeSuggestionsModal();
+          } else if (document.getElementById("cardModal").classList.contains("open")) {
             closeCardModal();
           } else if (document.getElementById("legendModal").classList.contains("open")) {
             closeLegendModal();
