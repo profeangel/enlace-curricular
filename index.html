@@ -138,7 +138,14 @@
     }
     .view-tab:hover { color: var(--text); background: rgba(30, 58, 95, 0.06); }
     .view-tab.active { background: var(--primary); color: #ffffff; }
-    .btn-suggestions {
+    .topbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+    .btn-suggestions,
+    .btn-mesa {
       height: 32px;
       padding: 0 10px;
       gap: 6px;
@@ -148,12 +155,38 @@
       color: var(--text-muted);
       flex-shrink: 0;
     }
-    .btn-suggestions:hover {
+    .btn-suggestions:hover,
+    .btn-mesa:hover {
       background: var(--primary-bg);
       border-color: var(--primary);
       color: var(--primary);
     }
-    .btn-suggestions svg { flex-shrink: 0; }
+    .btn-mesa.is-connected {
+      background: #ecfdf5;
+      border-color: #6ee7b7;
+      color: #065f46;
+    }
+    .btn-mesa.is-connected:hover {
+      background: #d1fae5;
+      border-color: #34d399;
+      color: #064e3b;
+    }
+    .btn-mesa .mesa-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #10b981;
+      display: none;
+      flex-shrink: 0;
+    }
+    .btn-mesa.is-connected .mesa-dot {
+      display: inline-block;
+    }
+    .btn-mesa.has-dirty .mesa-dot {
+      background: #d97706;
+    }
+    .btn-suggestions svg,
+    .btn-mesa svg { flex-shrink: 0; }
 
     /* ===== BUTTONS & INPUTS ===== */
     .btn {
@@ -173,12 +206,12 @@
     .btn-danger { background: var(--danger-bg); color: var(--danger); border-color: #fecaca; }
     .btn-danger:hover { background: #fee2e2; }
 
-    select, input[type="text"], input[type="email"], textarea {
+    select, input[type="text"], input[type="email"], input[type="password"], textarea {
       font-family: inherit; font-size: 12.5px;
       border: 1px solid var(--border-strong); border-radius: 7px;
       padding: 5px 9px; background: var(--surface); color: var(--text);
     }
-    select:focus, input[type="text"]:focus, input[type="email"]:focus, textarea:focus {
+    select:focus, input[type="text"]:focus, input[type="email"]:focus, input[type="password"]:focus, textarea:focus {
       outline: 2px solid rgba(30, 58, 95, 0.22);
       border-color: var(--primary);
     }
@@ -1810,8 +1843,11 @@
       .subject-dd {
         flex-shrink: 0;
       }
-      .btn-suggestions {
+      .topbar-actions {
         order: 2;
+      }
+      .btn-suggestions,
+      .btn-mesa {
         min-height: 34px;
       }
       .view-tabs {
@@ -2184,16 +2220,439 @@
         gap: 4px;
         min-height: 30px;
       }
-      .btn-suggestions {
-        padding: 0 8px;
+      .btn-suggestions,
+      .btn-mesa {
+        padding: 0 7px;
         min-height: 30px;
         height: 30px;
-        font-size: 11.2px;
+        font-size: 11px;
         gap: 4px;
       }
-      .btn-suggestions svg {
+      .btn-suggestions svg,
+      .btn-mesa svg {
         width: 12px;
         height: 12px;
+      }
+      .mesa-bar {
+        padding: 6px 10px;
+      }
+    }
+
+    /* ===== MESA DE TRABAJO Y COLABORACIÓN (CAPA 1 + A + B) ===== */
+    .mesa-bar {
+      background: #eef6ff;
+      border-bottom: 1px solid #bfdbfe;
+      padding: 6px 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      font-size: 12px;
+      z-index: 26;
+      flex-shrink: 0;
+    }
+    .mesa-bar.hidden { display: none; }
+    .mesa-bar.has-remote-update {
+      background: #fffbeb;
+      border-bottom-color: #fde68a;
+    }
+    .mesa-bar-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      min-width: 0;
+    }
+    .mesa-status-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #16a34a;
+      flex-shrink: 0;
+    }
+    .mesa-bar.is-dirty .mesa-status-dot { background: #d97706; }
+    .mesa-bar.has-remote-update .mesa-status-dot { background: #b45309; }
+    .mesa-code-pill {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-weight: 700;
+      font-size: 11.2px;
+      padding: 2px 7px;
+      border-radius: 5px;
+      background: #ffffff;
+      border: 1px solid #cbd5e1;
+      color: var(--primary);
+    }
+    .mesa-ver-pill {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 1px 6px;
+      border-radius: 999px;
+      background: #dbeafe;
+      color: #1e40af;
+    }
+    .mesa-state-note {
+      font-size: 11.5px;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+    .mesa-bar.is-dirty .mesa-state-note { color: #b45309; }
+    .mesa-bar-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    /* Desplegable opciones avanzadas */
+    .dd-advanced {
+      margin-top: 2px;
+      border-top: 1px solid var(--border);
+      padding-top: 4px;
+    }
+    .dd-advanced > summary {
+      list-style: none;
+      cursor: pointer;
+      padding: 7px 10px;
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--text-muted);
+      border-radius: 6px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      user-select: none;
+    }
+    .dd-advanced > summary::-webkit-details-marker { display: none; }
+    .dd-advanced > summary:hover {
+      background: var(--surface-2);
+      color: var(--text);
+    }
+    .dd-advanced > summary::after {
+      content: "▸";
+      font-size: 10px;
+      transition: transform 0.14s;
+    }
+    .dd-advanced[open] > summary::after {
+      transform: rotate(90deg);
+    }
+    .dd-advanced-body {
+      display: flex;
+      flex-direction: column;
+      gap: 1px;
+      padding-left: 4px;
+    }
+
+    /* Notas del equipo en tarjeta y panel lateral */
+    .card-team-row {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      flex-wrap: wrap;
+      margin-bottom: 4px;
+    }
+    .card-weeks-pill {
+      display: inline-flex;
+      align-items: center;
+      font-size: 10px;
+      font-weight: 700;
+      padding: 1px 6px;
+      border-radius: 4px;
+      background: #f0fdf4;
+      color: #166534;
+      border: 1px solid #bbf7d0;
+    }
+    .card-note-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      font-size: 10px;
+      font-weight: 700;
+      padding: 1px 6px;
+      border-radius: 4px;
+      background: #fefce8;
+      color: #854d0e;
+      border: 1px solid #fde047;
+    }
+    .card-note-snippet {
+      font-size: 10.8px;
+      color: #713f12;
+      background: #fefce8;
+      border-left: 2.5px solid #eab308;
+      padding: 3px 6px;
+      border-radius: 0 4px 4px 0;
+      margin-bottom: 5px;
+      line-height: 1.3;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+    .sidebar-team-box {
+      background: #fefce8;
+      border: 1px solid #fde68a;
+      border-radius: 8px;
+      padding: 9px 10px;
+      margin-bottom: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .sidebar-team-box-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 11.5px;
+      font-weight: 700;
+      color: #854d0e;
+    }
+    .sidebar-team-grid {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .sidebar-team-box input,
+    .sidebar-team-box textarea {
+      width: 100%;
+      font-size: 12px;
+      background: #ffffff;
+    }
+
+    /* Modales de colaboración */
+    .modal-wide { max-width: 660px; }
+    .collab-tabs {
+      display: flex;
+      gap: 4px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      padding: 3px;
+      border-radius: 8px;
+    }
+    .collab-tab {
+      flex: 1;
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      padding: 6px 8px;
+      border-radius: 6px;
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .collab-tab.active {
+      background: var(--primary);
+      color: #ffffff;
+    }
+    .collab-box {
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      border-radius: 8px;
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .collab-box-info {
+      background: #eff6ff;
+      border-color: #bfdbfe;
+      color: #1e3a8a;
+    }
+    .collab-box-warn {
+      background: #fffbeb;
+      border-color: #fde68a;
+      color: #92400e;
+    }
+    .collab-dropzone {
+      border: 2px dashed var(--border-strong);
+      border-radius: 9px;
+      padding: 18px 14px;
+      text-align: center;
+      background: var(--surface-2);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      transition: border-color 0.14s, background 0.14s;
+    }
+    .collab-dropzone.drag-over {
+      border-color: var(--primary);
+      background: var(--primary-bg);
+    }
+    .diff-summary-list {
+      margin: 0;
+      padding-left: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      font-size: 12.2px;
+      max-height: 220px;
+      overflow-y: auto;
+    }
+    .mesa-history-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      max-height: 230px;
+      overflow-y: auto;
+    }
+    .mesa-history-item {
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      background: var(--surface);
+      padding: 8px 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .mesa-history-meta {
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      font-size: 11.8px;
+    }
+    .url-preview-box {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 11px;
+      background: var(--surface-2);
+      word-break: break-all;
+    }
+
+    /* Home banner colaboración */
+    .home-collab-banner {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-left: 3.5px solid #047857;
+      border-radius: var(--radius);
+      padding: 14px 16px;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+    }
+    .home-collab-actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      flex-shrink: 0;
+    }
+    @media (max-width: 640px) {
+      .home-collab-banner {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+      .home-collab-actions,
+      .home-collab-actions .btn {
+        width: 100%;
+      }
+    }
+
+    /* Modo reunión / proyección */
+    .meeting-mode-bar {
+      display: none;
+      background: #1e3a5f;
+      color: #ffffff;
+      padding: 6px 18px;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 12.2px;
+      font-weight: 600;
+      flex-shrink: 0;
+      z-index: 28;
+    }
+    body.meeting-mode .meeting-mode-bar { display: flex; }
+    body.meeting-mode #brandSubtitle,
+    body.meeting-mode #btnSugerencias { display: none !important; }
+    body.meeting-mode .card {
+      padding: 9px 11px;
+    }
+    body.meeting-mode .card-oa {
+      font-size: 11.5px;
+    }
+    body.meeting-mode .card-title {
+      font-size: 13.5px;
+      line-height: 1.34;
+    }
+    body.meeting-mode .kanban-col-title {
+      font-size: 14px;
+    }
+    body.meeting-mode .card-note-snippet {
+      font-size: 11.5px;
+    }
+
+    /* Área de impresión / Acta PDF */
+    #printReportArea {
+      display: none;
+    }
+    @media print {
+      @page { size: A4 portrait; margin: 14mm; }
+      html, body {
+        height: auto !important;
+        overflow: visible !important;
+        background: #ffffff !important;
+        color: #111827 !important;
+        font-size: 11pt !important;
+      }
+      body > *:not(#printReportArea) {
+        display: none !important;
+      }
+      #printReportArea {
+        display: block !important;
+        width: 100%;
+      }
+      .print-header {
+        border-bottom: 2px solid #1e3a5f;
+        padding-bottom: 8px;
+        margin-bottom: 12px;
+      }
+      .print-header h1 {
+        margin: 0 0 4px;
+        font-size: 17pt;
+        font-family: Georgia, serif;
+        color: #1e3a5f;
+      }
+      .print-meta {
+        font-size: 9.5pt;
+        color: #4b5563;
+      }
+      .print-summary-box {
+        border: 1px solid #cbd5e1;
+        background: #f8fafc;
+        border-radius: 6px;
+        padding: 8px 10px;
+        margin-bottom: 12px;
+        font-size: 9.5pt;
+      }
+      .print-course-title {
+        font-size: 12.5pt;
+        font-weight: 700;
+        color: #1e3a5f;
+        margin: 14px 0 6px;
+        page-break-after: avoid;
+      }
+      .print-table {
+        width: 100%;
+        border-collapse: collapse;
+        margin-bottom: 10px;
+        font-size: 8.8pt;
+      }
+      .print-table th,
+      .print-table td {
+        border: 1px solid #d1d5db;
+        padding: 4px 6px;
+        text-align: left;
+        vertical-align: top;
+      }
+      .print-table th {
+        background: #f1f5f9;
+        font-weight: 700;
+      }
+      .print-table tr {
+        page-break-inside: avoid;
       }
     }
   </style>
@@ -2239,13 +2698,53 @@
         <button class="view-tab" data-view="graph">Mapa de Relaciones</button>
       </nav>
 
-      <button type="button" class="btn btn-suggestions" id="btnSugerencias" data-action="open-suggestions" title="Enviar sugerencias sobre asignaturas, OA o mejoras">
-        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
-        </svg>
-        <span>Sugerencias</span>
-      </button>
+      <div class="topbar-actions">
+        <button type="button" class="btn btn-mesa" id="btnMesaTrabajo" data-action="open-mesa" title="Crear o entrar a una mesa de trabajo en equipo">
+          <span class="mesa-dot" aria-hidden="true"></span>
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
+            <circle cx="9" cy="7" r="4"></circle>
+            <path d="M23 21v-2a4 4 0 0 0-3-3.87"></path>
+            <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
+          </svg>
+          <span id="lblBtnMesa">Mesa de equipo</span>
+        </button>
+
+        <button type="button" class="btn btn-suggestions" id="btnSugerencias" data-action="open-suggestions" title="Enviar sugerencias sobre asignaturas, OA o mejoras">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
+          </svg>
+          <span>Sugerencias</span>
+        </button>
+      </div>
     </header>
+
+    <!-- CINTA DE MODO REUNIÓN (VISIBLE SOLO EN MODO REUNIÓN) -->
+    <div class="meeting-mode-bar" id="meetingModeBar" role="region" aria-label="Modo reunión">
+      <span>Modo reunión activo · Vista ampliada para proyección en equipo</span>
+      <div style="display:flex;gap:6px;flex-wrap:wrap">
+        <button type="button" class="btn btn-sm" id="btnMeetingPrint">Imprimir / PDF acta</button>
+        <button type="button" class="btn btn-sm" id="btnMeetingExit">Salir de modo reunión</button>
+      </div>
+    </div>
+
+    <!-- BARRA DE MESA DE TRABAJO ACTIVA (OCULTA SI NO HAY MESA CONECTADA) -->
+    <section class="mesa-bar hidden" id="mesaStatusBar" aria-label="Estado de mesa colaborativa">
+      <div class="mesa-bar-left">
+        <span class="mesa-status-dot" aria-hidden="true"></span>
+        <strong id="lblMesaBarName">Mesa de departamento</strong>
+        <span class="mesa-code-pill" id="lblMesaBarCode">MAT-0000</span>
+        <span class="mesa-ver-pill" id="lblMesaBarVersion">v1</span>
+        <span class="mesa-state-note" id="lblMesaBarStatus">Al día</span>
+      </div>
+      <div class="mesa-bar-actions">
+        <button type="button" class="btn btn-sm btn-primary is-hidden" id="btnMesaBarUpdateRemote">Actualizar con cambios del equipo</button>
+        <button type="button" class="btn btn-sm btn-primary" id="btnMesaBarSave">Guardar en la mesa</button>
+        <button type="button" class="btn btn-sm" id="btnMesaBarCopyLink">Copiar enlace</button>
+        <button type="button" class="btn btn-sm" id="btnMesaBarManage">Historial y opciones</button>
+        <button type="button" class="btn btn-sm" id="btnMesaBarLeave">Salir</button>
+      </div>
+    </section>
 
     <!-- BARRA COMPACTA CON 4 DESPLEGABLES (~44px, OCULTA EN INICIO) -->
     <section class="subbar hidden" id="compactBar" aria-label="Herramientas y filtros">
@@ -2301,50 +2800,87 @@
               <span class="dd-item-left"><span class="dd-item-label">Panel de detalle</span></span>
               <span class="dd-status" id="ddStatusSidebar">Oculto</span>
             </button>
+            <button type="button" class="dd-item" id="ddItemMeetingMode"
+              data-help-title="Modo reunión (proyector)"
+              data-help-desc="Amplía los textos de las tarjetas y simplifica la cabecera para proyectar el tablero en reuniones de departamento.">
+              <span class="dd-item-left"><span class="dd-item-label">Modo reunión (proyector)</span></span>
+              <span class="dd-status" id="ddStatusMeetingMode">Inactivo</span>
+            </button>
           </div>
         </div>
 
-        <!-- 4. Escenarios y exportación -->
+        <!-- 4. Propuestas y compartir -->
         <div class="dd-wrap" id="ddWrapScenarios">
           <button type="button" class="dd-trigger" id="ddBtnScenarios">
-            <span>Escenarios y exportación</span>
+            <span>Propuestas y compartir</span>
             <span class="dd-caret">▾</span>
           </button>
           <div class="dd-menu" id="ddMenuScenarios" role="menu">
-            <div class="dd-group-title">Escenarios disponibles</div>
+            <div class="dd-group-title">Propuestas guardadas</div>
             <div id="ddScenarioList"></div>
             <div class="dd-divider"></div>
             <button type="button" class="dd-item" id="ddActionSaveConfig"
-              data-help-title="Guardar escenario actual"
-              data-help-desc="Guarda la distribución actual de cursos y unidades bajo un nombre propio para poder cargarla o contrastarla en la vista Comparar.">
-              <span class="dd-item-left"><span class="dd-item-label">Guardar escenario actual</span></span>
+              data-help-title="Guardar propuesta con nombre"
+              data-help-desc="Guarda tu organización actual con nombre, autor y nota para conservarla o compararla con la referencia oficial.">
+              <span class="dd-item-left"><span class="dd-item-label">Guardar propuesta con nombre</span></span>
+            </button>
+            <button type="button" class="dd-item" id="ddActionShareUrl"
+              data-help-title="Compartir por enlace"
+              data-help-desc="Genera un enlace directo con tus cambios y notas para enviarlo por WhatsApp o correo sin usar archivos.">
+              <span class="dd-item-left"><span class="dd-item-label">Compartir por enlace</span></span>
+            </button>
+            <button type="button" class="dd-item" id="ddActionOpenColleague"
+              data-help-title="Abrir propuesta de un colega"
+              data-help-desc="Pega un enlace recibido o elige un archivo guardado para revisar qué cambió antes de aplicarlo.">
+              <span class="dd-item-left"><span class="dd-item-label">Abrir propuesta de un colega</span></span>
+            </button>
+            <button type="button" class="dd-item" id="ddActionOpenMesa"
+              data-help-title="Mesa de trabajo en equipo"
+              data-help-desc="Crea o únete a una mesa compartida con código corto para trabajar la misma planificación entre varios docentes.">
+              <span class="dd-item-left"><span class="dd-item-label">Mesa de trabajo en equipo</span></span>
             </button>
             <div class="dd-divider"></div>
-            <button type="button" class="dd-item" id="ddActionExportJson"
-              data-help-title="Exportar respaldo de escenario (.json)"
-              data-help-desc="Descarga un archivo de respaldo completo con la organización actual de cursos, unidades y objetivos modificados.">
-              <span class="dd-item-left"><span class="dd-item-label">Exportar respaldo de escenario (.json)</span></span>
+            <button type="button" class="dd-item" id="ddActionPrintActa"
+              data-help-title="Imprimir o guardar acta (PDF)"
+              data-help-desc="Prepara un documento limpio con los acuerdos, semanas, notas del equipo y cambios para entregar a UTP o imprimir.">
+              <span class="dd-item-left"><span class="dd-item-label">Imprimir o guardar acta (PDF)</span></span>
             </button>
-            <button type="button" class="dd-item" id="ddActionImportJson"
-              data-help-title="Importar escenario (.json)"
-              data-help-desc="Carga un respaldo de escenario previamente exportado para incorporarlo a la lista de comparación o reemplazar la vista en edición.">
-              <span class="dd-item-left"><span class="dd-item-label">Importar escenario (.json)</span></span>
+            <button type="button" class="dd-item" id="ddActionExportExcel"
+              data-help-title="Descargar tabla para Excel (.csv)"
+              data-help-desc="Descarga una planilla ordenada por curso y unidad compatible con Excel y Google Sheets, incluyendo notas del equipo.">
+              <span class="dd-item-left"><span class="dd-item-label">Descargar tabla para Excel (.csv)</span></span>
             </button>
-            <button type="button" class="dd-item" id="ddActionImportMd"
-              data-help-title="Importar archivo de relaciones (.md / .json)"
-              data-help-desc="Lee un archivo de relaciones curriculares en formato Markdown o JSON para actualizar los enlaces indispensables y complementarios.">
-              <span class="dd-item-left"><span class="dd-item-label">Importar archivo de relaciones (.md / .json)</span></span>
-            </button>
-            <button type="button" class="dd-item" id="ddActionExportRelJs"
-              data-help-title="Exportar archivo de relaciones (.js)"
-              data-help-desc="Genera el archivo de datos con las relaciones curriculares depuradas para conservarlas en la carpeta local del sistema.">
-              <span class="dd-item-left"><span class="dd-item-label">Exportar archivo de relaciones (.js)</span></span>
-            </button>
-            <button type="button" class="dd-item" id="ddActionExportMd"
-              data-help-title="Exportar resumen de texto (.md)"
-              data-help-desc="Descarga un documento de texto estructurado por curso y unidad con todos los objetivos y sus pruebas asociadas.">
-              <span class="dd-item-left"><span class="dd-item-label">Exportar resumen de texto (.md)</span></span>
-            </button>
+
+            <details class="dd-advanced" id="ddAdvancedOptions">
+              <summary>Opciones avanzadas</summary>
+              <div class="dd-advanced-body">
+                <button type="button" class="dd-item" id="ddActionExportJson"
+                  data-help-title="Guardar archivo de respaldo (.json)"
+                  data-help-desc="Descarga una copia técnica completa de la organización actual de cursos, unidades y objetivos.">
+                  <span class="dd-item-left"><span class="dd-item-label">Guardar archivo de respaldo (.json)</span></span>
+                </button>
+                <button type="button" class="dd-item" id="ddActionImportJson"
+                  data-help-title="Cargar archivo de respaldo (.json)"
+                  data-help-desc="Carga un respaldo previo para revisarlo en Comparar o aplicarlo en tu tablero.">
+                  <span class="dd-item-left"><span class="dd-item-label">Cargar archivo de respaldo (.json)</span></span>
+                </button>
+                <button type="button" class="dd-item" id="ddActionExportMd"
+                  data-help-title="Descargar resumen de texto (.md)"
+                  data-help-desc="Descarga un documento de texto estructurado por curso y unidad con todos los objetivos y sus pruebas.">
+                  <span class="dd-item-left"><span class="dd-item-label">Descargar resumen de texto (.md)</span></span>
+                </button>
+                <button type="button" class="dd-item" id="ddActionImportMd"
+                  data-help-title="Importar relaciones (.md / .json)"
+                  data-help-desc="Lee un archivo de relaciones curriculares para actualizar enlaces indispensables y complementarios.">
+                  <span class="dd-item-left"><span class="dd-item-label">Importar relaciones (.md / .json)</span></span>
+                </button>
+                <button type="button" class="dd-item" id="ddActionExportRelJs"
+                  data-help-title="Exportar relaciones (.js)"
+                  data-help-desc="Genera el archivo de datos con las relaciones curriculares depuradas para desarrollo local.">
+                  <span class="dd-item-left"><span class="dd-item-label">Exportar relaciones (.js)</span></span>
+                </button>
+              </div>
+            </details>
           </div>
         </div>
       </div>
@@ -2492,6 +3028,259 @@
       </form>
     </div>
   </div>
+
+  <!-- MODAL: GUARDAR PROPUESTA CON NOMBRE -->
+  <div class="modal-backdrop" id="modalGuardarPropuesta" role="dialog" aria-modal="true" aria-labelledby="modalGuardarPropuestaTitle">
+    <div class="modal">
+      <div class="modal-head">
+        <h3 id="modalGuardarPropuestaTitle">Guardar propuesta con nombre</h3>
+        <button type="button" class="btn btn-sm" id="btnCloseGuardarPropuesta">✕</button>
+      </div>
+      <form id="formGuardarPropuesta">
+        <div class="modal-body">
+          <div class="form-row">
+            <label for="inpSavePropNombre">Nombre de la propuesta</label>
+            <input type="text" id="inpSavePropNombre" required maxlength="90" placeholder="Ej. Propuesta 2° Medio - Funciones primero" />
+          </div>
+          <div class="form-grid-2">
+            <div class="form-row">
+              <label for="inpSavePropAutor">Tu nombre (opcional)</label>
+              <input type="text" id="inpSavePropAutor" maxlength="70" placeholder="Ej. Prof. Carla Muñoz" />
+            </div>
+            <div class="form-row">
+              <label>Cambios detectados</label>
+              <div id="lblSavePropSummary" style="font-size:12px;color:var(--text-muted);padding-top:6px">Sin cambios respecto a oficial</div>
+            </div>
+          </div>
+          <div class="form-row">
+            <label for="inpSavePropNota">Breve descripción o acuerdo (opcional)</label>
+            <textarea id="inpSavePropNota" rows="2" maxlength="300" placeholder="Ej. Acordado en reunión de departamento para reforzar álgebra antes de U3."></textarea>
+          </div>
+        </div>
+        <div class="modal-foot">
+          <button type="button" class="btn" id="btnCancelGuardarPropuesta">Cancelar</button>
+          <button type="submit" class="btn btn-primary" id="btnSubmitGuardarPropuesta">Guardar propuesta</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: COMPARTIR POR ENLACE (PROPUESTA A) -->
+  <div class="modal-backdrop" id="modalCompartirEnlace" role="dialog" aria-modal="true" aria-labelledby="modalCompartirEnlaceTitle">
+    <div class="modal modal-wide">
+      <div class="modal-head">
+        <h3 id="modalCompartirEnlaceTitle">Compartir propuesta por enlace</h3>
+        <button type="button" class="btn btn-sm" id="btnCloseCompartirEnlace">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="collab-box collab-box-info" style="font-size:12.2px">
+          <strong>Sin archivos ni cuentas:</strong> este enlace lleva tus cambios de unidades y notas del equipo dentro de la dirección web para enviarlo por WhatsApp o correo.
+        </div>
+        <div class="form-grid-2">
+          <div class="form-row">
+            <label for="inpShareNombre">Nombre de esta propuesta</label>
+            <input type="text" id="inpShareNombre" maxlength="90" placeholder="Ej. Propuesta Matemática 8°B" />
+          </div>
+          <div class="form-row">
+            <label for="inpShareAutor">Tu nombre</label>
+            <input type="text" id="inpShareAutor" maxlength="70" placeholder="Ej. Prof. Ángel" />
+          </div>
+        </div>
+        <div class="form-row">
+          <label for="inpShareNota">Mensaje para tus colegas (opcional)</label>
+          <textarea id="inpShareNota" rows="2" maxlength="300" placeholder="Ej. Revisen si les acomoda adelantar el OA04 a Unidad 1."></textarea>
+        </div>
+        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+          <button type="button" class="btn btn-primary" id="btnGenerarEnlace">Generar / actualizar enlace</button>
+          <span id="lblShareStats" style="font-size:11.8px;color:var(--text-muted)"></span>
+        </div>
+        <div class="form-row">
+          <label for="txtShareUrl">Enlace directo para compartir</label>
+          <textarea id="txtShareUrl" rows="3" readonly class="url-preview-box"></textarea>
+        </div>
+        <div class="collab-box" id="boxSharePreview">
+          <strong style="font-size:12px">Resumen incluido en el enlace</strong>
+          <div id="shareDiffPreviewContent" style="font-size:12px;color:var(--text-muted)"></div>
+        </div>
+      </div>
+      <div class="modal-foot">
+        <button type="button" class="btn" id="btnCancelCompartirEnlace">Cerrar</button>
+        <a class="btn" id="btnShareWhatsapp" href="#" target="_blank" rel="noopener noreferrer" style="text-decoration:none">Enviar por WhatsApp</a>
+        <button type="button" class="btn btn-primary" id="btnCopyShareUrl">Copiar enlace</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: ABRIR PROPUESTA DE UN COLEGA -->
+  <div class="modal-backdrop" id="modalAbrirPropuesta" role="dialog" aria-modal="true" aria-labelledby="modalAbrirPropuestaTitle">
+    <div class="modal modal-wide">
+      <div class="modal-head">
+        <h3 id="modalAbrirPropuestaTitle">Abrir propuesta de un colega</h3>
+        <button type="button" class="btn btn-sm" id="btnCloseAbrirPropuesta">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="collab-box">
+          <label for="inpOpenProposalLink" style="font-size:12px;font-weight:700;color:var(--text-muted)">1. Pega un enlace recibido o un código de mesa</label>
+          <div style="display:flex;gap:8px;flex-wrap:wrap">
+            <input type="text" id="inpOpenProposalLink" style="flex:1;min-width:200px" placeholder="Pega aquí el enlace completo o un código como MAT-4821" />
+            <button type="button" class="btn btn-primary" id="btnOpenProposalFromLink">Abrir</button>
+          </div>
+          <div id="openProposalError" class="is-hidden" style="font-size:12px;color:var(--danger);font-weight:600"></div>
+        </div>
+
+        <div class="collab-dropzone" id="dropProposalFile">
+          <strong style="font-size:13px">2. O arrastra aquí una copia guardada desde el computador</strong>
+          <span style="font-size:12px;color:var(--text-muted)">No necesitas saber el formato técnico; revisaremos primero qué cambió antes de modificar tu tablero.</span>
+          <button type="button" class="btn" id="btnChooseColleagueFile">Elegir archivo del computador</button>
+          <input type="file" id="fileOpenColleagueInput" accept=".json" style="display:none" />
+        </div>
+      </div>
+      <div class="modal-foot">
+        <button type="button" class="btn" id="btnCancelAbrirPropuesta">Cerrar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: RESUMEN LEGIBLE DE PROPUESTA RECIBIDA / CONFLICTO -->
+  <div class="modal-backdrop" id="modalPropuestaRecibida" role="dialog" aria-modal="true" aria-labelledby="modalPropuestaRecibidaTitle">
+    <div class="modal modal-wide">
+      <div class="modal-head">
+        <h3 id="modalPropuestaRecibidaTitle">Propuesta recibida</h3>
+        <button type="button" class="btn btn-sm" id="btnClosePropuestaRecibida">✕</button>
+      </div>
+      <div class="modal-body" id="modalPropuestaRecibidaBody"></div>
+      <div class="modal-foot" id="modalPropuestaRecibidaFoot"></div>
+    </div>
+  </div>
+
+  <!-- MODAL: MESA DE TRABAJO EN EQUIPO (PROPUESTA B · GOOGLE SHEETS) -->
+  <div class="modal-backdrop" id="modalMesaTrabajo" role="dialog" aria-modal="true" aria-labelledby="modalMesaTrabajoTitle">
+    <div class="modal modal-wide">
+      <div class="modal-head">
+        <h3 id="modalMesaTrabajoTitle">Mesa de trabajo en equipo</h3>
+        <button type="button" class="btn btn-sm" id="btnCloseMesaModal">✕</button>
+      </div>
+      <div class="modal-body">
+        <div id="mesaEndpointWarning" class="collab-box collab-box-warn is-hidden">
+          <div style="font-size:12.2px">
+            <strong>Falta conectar la planilla de mesas en Google Sheets:</strong> revisa la guía <code>GUIA_APPS_SCRIPT_MESAS.md</code> para publicar el script y conectar tu URL <code>/exec</code>. Mientras tanto puedes usar <strong>Compartir por enlace</strong> sin configuración.
+          </div>
+          <details style="margin-top:4px;font-size:12px">
+            <summary style="cursor:pointer;font-weight:700">Configuración rápida para quien administra (pegar URL /exec)</summary>
+            <div style="display:flex;gap:6px;margin-top:6px;flex-wrap:wrap">
+              <input type="text" id="inpMesaEndpointOverride" style="flex:1;min-width:200px" placeholder="https://script.google.com/macros/s/.../exec" />
+              <button type="button" class="btn btn-sm btn-primary" id="btnSaveMesaEndpoint">Conectar</button>
+              <button type="button" class="btn btn-sm" id="btnClearMesaEndpoint">Limpiar</button>
+            </div>
+          </details>
+        </div>
+
+        <div class="collab-tabs" role="tablist">
+          <button type="button" class="collab-tab active" id="tabBtnMesaJoin" data-mesa-tab="join">Unirme a una mesa</button>
+          <button type="button" class="collab-tab" id="tabBtnMesaCreate" data-mesa-tab="create">Crear mesa nueva</button>
+          <button type="button" class="collab-tab" id="tabBtnMesaActive" data-mesa-tab="active">Mesa activa e historial</button>
+        </div>
+
+        <div id="mesaFeedbackBox" class="suggest-status is-hidden" role="status" aria-live="polite"></div>
+
+        <!-- TAB 1: UNIRSE -->
+        <div id="tabMesaJoin" class="collab-box">
+          <div class="form-grid-2">
+            <div class="form-row">
+              <label for="inpMesaJoinCode">Código de la mesa</label>
+              <input type="text" id="inpMesaJoinCode" maxlength="20" placeholder="Ej. MAT-4K8P" style="text-transform:uppercase;font-weight:700" />
+            </div>
+            <div class="form-row">
+              <label for="inpMesaJoinAuthor">Tu nombre</label>
+              <input type="text" id="inpMesaJoinAuthor" maxlength="70" placeholder="Ej. Prof. Luis Soto" />
+            </div>
+          </div>
+          <div class="form-row">
+            <label for="inpMesaJoinPin">Clave de edición (solo si la mesa tiene clave)</label>
+            <input type="password" id="inpMesaJoinPin" maxlength="40" placeholder="Déjalo vacío si no tiene clave" />
+          </div>
+          <div style="display:flex;justify-content:flex-end;margin-top:4px">
+            <button type="button" class="btn btn-primary" id="btnMesaJoinSubmit">Entrar a la mesa</button>
+          </div>
+        </div>
+
+        <!-- TAB 2: CREAR -->
+        <div id="tabMesaCreate" class="collab-box is-hidden">
+          <div class="form-grid-2">
+            <div class="form-row">
+              <label for="inpMesaCreateName">Nombre de la mesa o departamento</label>
+              <input type="text" id="inpMesaCreateName" maxlength="100" placeholder="Ej. Depto Matemática 2027" />
+            </div>
+            <div class="form-row">
+              <label for="inpMesaCreateAuthor">Tu nombre</label>
+              <input type="text" id="inpMesaCreateAuthor" maxlength="70" placeholder="Ej. Prof. Ana Pérez" />
+            </div>
+          </div>
+          <div class="form-row">
+            <label for="inpMesaCreatePin">Clave opcional para guardar cambios</label>
+            <input type="password" id="inpMesaCreatePin" maxlength="40" placeholder="Opcional: déjalo vacío para que cualquiera con el código pueda guardar" />
+          </div>
+          <div style="font-size:11.8px;color:var(--text-muted)">
+            Se publicará tu tablero actual de <strong id="lblMesaCreateSubject">Matemática</strong> como versión 1 y recibirás un código corto y un enlace permanente.
+          </div>
+          <div style="display:flex;justify-content:flex-end;margin-top:4px">
+            <button type="button" class="btn btn-primary" id="btnMesaCreateSubmit">Crear mesa y obtener código</button>
+          </div>
+        </div>
+
+        <!-- TAB 3: MESA ACTIVA E HISTORIAL -->
+        <div id="tabMesaActive" class="collab-box is-hidden">
+          <div id="mesaActiveEmpty" style="font-size:12.5px;color:var(--text-muted)">
+            Aún no estás conectado a ninguna mesa de trabajo. Usa <strong>Unirme a una mesa</strong> o <strong>Crear mesa nueva</strong>.
+          </div>
+          <div id="mesaActiveContent" class="is-hidden" style="display:flex;flex-direction:column;gap:10px">
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap">
+              <div>
+                <strong id="lblMesaActiveTitle" style="font-size:14px">Mesa</strong>
+                <div id="lblMesaActiveMeta" style="font-size:11.8px;color:var(--text-muted)"></div>
+              </div>
+              <span class="mesa-code-pill" id="lblMesaActiveCode">MAT-0000</span>
+            </div>
+
+            <div class="form-row">
+              <label for="txtMesaFixedUrl">Enlace permanente del equipo</label>
+              <div style="display:flex;gap:6px;flex-wrap:wrap">
+                <input type="text" id="txtMesaFixedUrl" readonly class="url-preview-box" style="flex:1;min-width:180px" />
+                <button type="button" class="btn btn-sm" id="btnMesaCopyFixedUrl">Copiar enlace</button>
+              </div>
+            </div>
+
+            <div id="mesaActivePinRow" class="form-row is-hidden">
+              <label for="inpMesaActivePin">Clave de edición para guardar o restaurar</label>
+              <input type="password" id="inpMesaActivePin" maxlength="40" placeholder="Ingresa la clave de esta mesa" />
+            </div>
+
+            <div style="display:flex;gap:6px;flex-wrap:wrap">
+              <button type="button" class="btn btn-primary btn-sm" id="btnMesaModalSave">Guardar cambios en la mesa</button>
+              <button type="button" class="btn btn-sm" id="btnMesaModalRefresh">Buscar cambios de colegas</button>
+              <button type="button" class="btn btn-danger btn-sm" id="btnMesaModalLeave" style="margin-left:auto">Salir de la mesa</button>
+            </div>
+
+            <div style="border-top:1px solid var(--border);padding-top:8px">
+              <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px">
+                <strong style="font-size:12px">Historial de versiones guardadas</strong>
+                <button type="button" class="btn btn-sm" id="btnMesaLoadHistory">Actualizar historial</button>
+              </div>
+              <div id="mesaHistoryList" class="mesa-history-list">
+                <span style="font-size:12px;color:var(--text-muted)">Presiona "Actualizar historial" para consultar versiones anteriores.</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="modal-foot">
+        <button type="button" class="btn" id="btnCancelMesaModal">Cerrar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ÁREA DE IMPRESIÓN / ACTA PDF -->
+  <section id="printReportArea" aria-hidden="true"></section>
 
   <!-- TOAST -->
   <div class="toast" id="toast"></div>
@@ -2724,8 +3513,9 @@
         sidebarOpen: false,
         compareLeft: "__CURRENT__",
         compareRight: "__BASE__",
+        compareLayout: "vertical",
         compareLevel: "ALL",
-        compareLayout: "vertical"
+        meetingMode: false
       };
 
       function loadInitialState(subjectId = activeSubjectId) {
@@ -2772,8 +3562,17 @@
         return configs;
       }
 
+      let activeMesa = null;
+      let mesaSessionPin = "";
+      let suppressMesaDirty = false;
+
       function persistState() {
         try { localStorage.setItem(getStorageKeys(activeSubjectId).current, JSON.stringify(state)); } catch (e) {}
+        if (!suppressMesaDirty && activeMesa && activeMesa.asignatura === activeSubjectId) {
+          activeMesa.dirty = true;
+          try { localStorage.setItem("enlace_curricular_active_mesa_v1", JSON.stringify(activeMesa)); } catch (e) {}
+          if (typeof updateMesaStatusBar === "function") updateMesaStatusBar();
+        }
       }
 
       function persistSavedConfigs() {
@@ -3503,7 +4302,7 @@
         }
       }
 
-      function switchSubject(subjectId) {
+      function switchSubject(subjectId, opts = {}) {
         const meta = getSubjectMetaById(subjectId);
         const baseDs = getBaseDatasetForSubject(subjectId);
         closeAllDropdowns();
@@ -3511,14 +4310,16 @@
         if (!meta || meta.estado !== "activo" || !baseDs) {
           const nombre = meta ? meta.nombre : subjectId;
           const rangoNiv = meta ? getLevelsArrayRangeLabel(meta.niveles_aplicables) : "1°B – 4°M";
-          showToast(`${nombre} (${rangoNiv}) está en estado pendiente dentro del Plan de Formación General.`);
-          return;
+          if (!opts.silent) showToast(`${nombre} (${rangoNiv}) está en estado pendiente dentro del Plan de Formación General.`);
+          return false;
         }
 
         activeSubjectId = subjectId;
         try { localStorage.setItem(STORAGE_KEY_ACTIVE_SUBJECT, activeSubjectId); } catch (e) {}
 
+        suppressMesaDirty = true;
         state = loadInitialState(activeSubjectId);
+        suppressMesaDirty = false;
         savedConfigs = loadSavedConfigs(activeSubjectId);
         relationsData = loadInitialRelations(activeSubjectId);
 
@@ -3542,6 +4343,7 @@
         renderEvalDropdown();
         renderEjeDropdown();
         renderScenariosDropdown();
+        if (typeof updateMesaStatusBar === "function") updateMesaStatusBar();
 
         graphState.activeCourses = new Set(state.cursos.map(c => c.id));
         graphState.hasInitialFit = false;
@@ -3550,7 +4352,8 @@
         syncGraphFromState();
 
         renderAll();
-        showToast(`Asignatura activa: ${meta.nombre} (${getDatasetRangeLabel(state)})`);
+        if (!opts.silent) showToast(`Asignatura activa: ${meta.nombre} (${getDatasetRangeLabel(state)})`);
+        return true;
       }
 
       function renderSubjectDropdown() {
@@ -3737,15 +4540,15 @@
         const curBtn = document.createElement("button");
         curBtn.type = "button";
         curBtn.className = "dd-item active";
-        curBtn.dataset.helpTitle = "Escenario actual en edición";
+        curBtn.dataset.helpTitle = "Propuesta actual en edición";
         curBtn.dataset.helpDesc = "Corresponde al tablero de trabajo activo cuyos cambios se guardan automáticamente en este navegador.";
         curBtn.innerHTML = `
-          <span class="dd-item-left"><span class="dd-item-label">Escenario actual (en edición)</span></span>
-          <span class="dd-status on">Activo</span>
+          <span class="dd-item-left"><span class="dd-item-label">Propuesta actual (en edición)</span></span>
+          <span class="dd-status on">Activa</span>
         `;
         curBtn.onclick = () => {
           closeAllDropdowns();
-          showToast("Estás trabajando sobre el escenario actual en edición");
+          showToast("Estás trabajando sobre la propuesta actual en edición");
         };
         bindDdItemEvents(curBtn);
         list.appendChild(curBtn);
@@ -3754,23 +4557,23 @@
           const btn = document.createElement("button");
           btn.type = "button";
           btn.className = "dd-item";
-          btn.dataset.helpTitle = `Cargar: ${cfg.name}`;
+          btn.dataset.helpTitle = `Abrir: ${cfg.name}`;
           btn.dataset.helpDesc = key === "__BASE__"
             ? `Carga en la vista de edición la secuencia oficial original de referencia (${rangeLong}).`
-            : `Reemplaza el escenario actual de edición con el escenario guardado "${cfg.name}".`;
+            : `Reemplaza la propuesta actual de edición con "${cfg.name}"${cfg.author ? ` (de ${cfg.author})` : ""}.`;
           btn.innerHTML = `
             <span class="dd-item-left"><span class="dd-item-label">${escapeHtml(cfg.name)}</span></span>
             ${key === "__BASE__" ? `<span class="dd-status">Referencia</span>` : ""}
           `;
           btn.onclick = () => {
             closeAllDropdowns();
-            if (!confirm(`¿Cargar "${cfg.name}" en el escenario actual?`)) return;
+            if (!confirm(`¿Cargar "${cfg.name}" en tu tablero actual?`)) return;
             state = deepClone(cfg.data);
             clearSelection();
             persistState();
             if (graphState && graphState.initialized) syncGraphFromState();
             renderAll();
-            showToast(`Cargado: ${cfg.name}`);
+            showToast(`Cargada: ${cfg.name}`);
           };
           bindDdItemEvents(btn);
           list.appendChild(btn);
@@ -3850,19 +4653,33 @@
 
         const ejeLineHtml = compactAxis
           ? ""
-          : `<div class="card-eje-line"><span class="card-eje-dot" style="background:${eje.color}"></span><span>${card.eje}</span></div>`;
+          : `<div class="card-eje-line"><span class="card-eje-dot" style="background:${eje.color}"></span><span>${escapeHtml(card.eje)}</span></div>`;
 
         const footerAxisHtml = compactAxis
-          ? `<span class="card-eje-mini" title="${card.eje}">${getShortEjeLabel(card.eje)}</span>`
+          ? `<span class="card-eje-mini" title="${escapeHtml(card.eje)}">${escapeHtml(getShortEjeLabel(card.eje))}</span>`
+          : "";
+
+        const semanasVal = String(card.semanas || "").trim();
+        const notaVal = String(card.nota_equipo || "").trim();
+        const teamRowHtml = (semanasVal || notaVal)
+          ? `<div class="card-team-row">
+              ${semanasVal ? `<span class="card-weeks-pill">${escapeHtml(semanasVal)}</span>` : ""}
+              ${notaVal ? `<span class="card-note-pill" data-tt-kind="nota_equipo">Nota equipo</span>` : ""}
+            </div>`
+          : "";
+        const noteSnippetHtml = notaVal
+          ? `<div class="card-note-snippet">${escapeHtml(notaVal)}</div>`
           : "";
 
         el.innerHTML = `
           <div class="card-top">
-            <span class="card-oa">${card.oa_codigo}</span>
+            <span class="card-oa">${escapeHtml(card.oa_codigo)}</span>
             <div class="card-badges">${badgesHtml}</div>
           </div>
-          <div class="card-title">${card.titulo}</div>
+          <div class="card-title">${escapeHtml(card.titulo)}</div>
           ${ejeLineHtml}
+          ${teamRowHtml}
+          ${noteSnippetHtml}
           <div class="card-footer">
             <div class="eval-chips">
               <span class="eval-chip ${card.paes_m1 === true ? "paes-on" : ""}" data-tt-kind="paes">M1</span>
@@ -3938,6 +4755,10 @@
               title = "Aporta al objetivo";
               sub = "Conexión complementaria";
               desc = "Este objetivo se apoya de forma complementaria en la tarjeta seleccionada.";
+            } else if (kind === "nota_equipo") {
+              title = "Nota del equipo docente";
+              sub = String(card.semanas || "").trim() ? `Tiempo: ${escapeHtml(card.semanas)}` : "Acuerdo por objetivo";
+              desc = escapeHtml(card.nota_equipo || "");
             }
             scheduleTooltip(ev, title, sub, desc);
           });
@@ -4278,6 +5099,20 @@
             </section>
 
             <section>
+              <div class="home-collab-banner">
+                <div class="home-suggest-copy">
+                  <span class="home-suggest-kicker" style="color:#047857">Trabajo en departamento o equipo</span>
+                  <h3>Planifica en conjunto sin manejar archivos técnicos</h3>
+                  <p>Crea o únete a una <strong>Mesa de equipo</strong> con un código corto para trabajar sobre una misma versión, o abre una propuesta que te enviaron por enlace.</p>
+                </div>
+                <div class="home-collab-actions">
+                  <button type="button" class="btn btn-primary" id="btnHomeMesa" data-action="open-mesa">Mesa de trabajo en equipo</button>
+                  <button type="button" class="btn" id="btnHomeColleague" data-action="open-colleague">Abrir propuesta de un colega</button>
+                </div>
+              </div>
+            </section>
+
+            <section>
               <div class="home-suggest-banner">
                 <div class="home-suggest-copy">
                   <span class="home-suggest-kicker">Participación y hoja de ruta</span>
@@ -4497,6 +5332,12 @@
         });
         stage.querySelectorAll('[data-action="open-suggestions"]').forEach(btn => {
           btn.onclick = () => openSuggestionsModal();
+        });
+        stage.querySelectorAll('[data-action="open-mesa"]').forEach(btn => {
+          btn.onclick = () => openMesaModal();
+        });
+        stage.querySelectorAll('[data-action="open-colleague"]').forEach(btn => {
+          btn.onclick = () => openColleagueProposalModal();
         });
       }
 
@@ -4769,7 +5610,7 @@
 
       // ===== VISTA 3: COMPARAR =====
       function getConfigDataset(key) {
-        if (key === "__CURRENT__") return { name: "Escenario actual (en edición)", data: state };
+        if (key === "__CURRENT__") return { name: "Propuesta actual (en edición)", data: state };
         if (savedConfigs[key]) return { name: savedConfigs[key].name, data: savedConfigs[key].data };
         return { name: "Base Original (Referencia)", data: getBaseDatasetForSubject(activeSubjectId) || state };
       }
@@ -4815,7 +5656,7 @@
         stage.appendChild(bar);
 
         const buildOpts = (selEl, currentVal) => {
-          selEl.innerHTML = `<option value="__CURRENT__" ${currentVal === "__CURRENT__" ? "selected" : ""}>Escenario actual (en edición)</option>`;
+          selEl.innerHTML = `<option value="__CURRENT__" ${currentVal === "__CURRENT__" ? "selected" : ""}>Propuesta actual (en edición)</option>`;
           Object.entries(savedConfigs).forEach(([k, cfg]) => {
             const o = document.createElement("option");
             o.value = k; o.textContent = cfg.name;
@@ -5240,6 +6081,23 @@
             </select>
           </div>
 
+          ${!isReference ? `
+          <div class="sidebar-team-box">
+            <div class="sidebar-team-box-head">
+              <span>Notas y tiempos del equipo</span>
+              <button type="button" class="btn btn-sm" id="btnSideSaveTeamNote">Guardar nota</button>
+            </div>
+            <div class="sidebar-team-grid">
+              <input type="text" id="sideSemanasInput" maxlength="32" value="${escapeHtml(card.semanas || "")}" placeholder="Tiempo / semanas (ej. 3 sem.)" />
+              <textarea id="sideNotaEquipoInput" rows="2" maxlength="500" placeholder="Acuerdo o nota del equipo para este OA...">${escapeHtml(card.nota_equipo || "")}</textarea>
+            </div>
+          </div>` : ((String(card.nota_equipo || "").trim() || String(card.semanas || "").trim()) ? `
+          <div class="sidebar-team-box">
+            <div class="sidebar-team-box-head"><span>Notas y tiempos del equipo</span></div>
+            ${String(card.semanas || "").trim() ? `<div style="font-size:11.5px"><strong>Tiempo:</strong> ${escapeHtml(card.semanas)}</div>` : ""}
+            ${String(card.nota_equipo || "").trim() ? `<div style="font-size:12px">${escapeHtml(card.nota_equipo)}</div>` : ""}
+          </div>` : "")}
+
           <div style="display:flex;gap:7px;align-items:center;margin-bottom:10px;flex-wrap:wrap">
             <span class="eval-chip ${card.paes_m1 === true ? "paes-on" : ""}" style="padding:3px 9px;font-size:11px">M1</span>
             ${sideM2Chip || `<span class="eval-chip ${card.paes_m2 === true ? "paes-on" : ""}" style="padding:3px 9px;font-size:11px">M2</span>`}
@@ -5326,6 +6184,18 @@
             card.unidad = e.target.value;
             persistConfigKey(activeCfgKey);
             renderAll();
+          };
+        }
+        const btnSideSaveTeam = body.querySelector("#btnSideSaveTeamNote");
+        if (btnSideSaveTeam && !isReference) {
+          btnSideSaveTeam.onclick = () => {
+            const semEl = body.querySelector("#sideSemanasInput");
+            const notaEl = body.querySelector("#sideNotaEquipoInput");
+            card.semanas = semEl ? semEl.value.trim() : "";
+            card.nota_equipo = notaEl ? notaEl.value.trim() : "";
+            persistConfigKey(activeCfgKey);
+            renderAll();
+            showToast("Nota del equipo guardada");
           };
         }
         body.querySelector("#btnSideManualDim").onclick = () => {
@@ -5476,7 +6346,18 @@
 
           <div class="form-row">
             <label>Texto completo del Objetivo de Aprendizaje</label>
-            <textarea id="mOaTexto" rows="3">${c.oa_texto}</textarea>
+            <textarea id="mOaTexto" rows="3">${escapeHtml(c.oa_texto || "")}</textarea>
+          </div>
+
+          <div class="form-grid-2">
+            <div class="form-row">
+              <label for="mSemanas">Semanas o tiempo estimado (opcional)</label>
+              <input type="text" id="mSemanas" maxlength="32" value="${escapeHtml(c.semanas || "")}" placeholder="Ej. 3 sem. o 8 hrs" />
+            </div>
+            <div class="form-row">
+              <label for="mNotaEquipo">Nota del equipo (opcional)</label>
+              <input type="text" id="mNotaEquipo" maxlength="500" value="${escapeHtml(c.nota_equipo || "")}" placeholder="Ej. Reforzar antes de U2" />
+            </div>
           </div>
 
           <div class="form-grid-2">
@@ -5514,6 +6395,8 @@
         const paes = paes_m1 || paes_m2;
         const solo_paes_m2 = !paes_m1 && paes_m2;
         const simce = document.getElementById("mSimce").checked;
+        const semanas = (document.getElementById("mSemanas") ? document.getElementById("mSemanas").value.trim() : "");
+        const nota_equipo = (document.getElementById("mNotaEquipo") ? document.getElementById("mNotaEquipo").value.trim() : "");
 
         const esencialesSel = getSelectedValues("mEsenciales");
         const complementariosSel = getSelectedValues("mComplementarios").filter(id => !esencialesSel.includes(id));
@@ -5535,6 +6418,8 @@
           editingCard.solo_paes_m2 = solo_paes_m2;
           editingCard.etiqueta_paes = nextEtiquetaPaes;
           editingCard.simce = simce;
+          editingCard.semanas = semanas;
+          editingCard.nota_equipo = nota_equipo;
           editingCard.esenciales = esencialesSel;
           editingCard.complementarios = complementariosSel;
           if (relationsData && relationsData.relaciones) {
@@ -5553,6 +6438,8 @@
             paes, paes_m1, paes_m2, solo_paes_m2,
             etiqueta_paes: nextEtiquetaPaes,
             simce,
+            semanas,
+            nota_equipo,
             esenciales: esencialesSel,
             complementarios: complementariosSel,
             previo_mismo_anio: [], siguiente_mismo_anio: [],
@@ -5973,20 +6860,10 @@
       const formSugEl = document.getElementById("formSugerencias");
       if (formSugEl) formSugEl.addEventListener("submit", handleSuggestionsSubmit);
 
-      // ===== ACCIONES DE ESCENARIOS Y EXPORTACIÓN =====
+      // ===== ACCIONES DE PROPUESTAS Y COMPARTIR =====
       document.getElementById("ddActionSaveConfig").onclick = () => {
         closeAllDropdowns();
-        const name = prompt("Nombre para guardar este escenario (ej. Propuesta A - Geometría primero):");
-        if (!name || !name.trim()) return;
-        const key = "cfg_" + Date.now().toString(36);
-        savedConfigs[key] = {
-          name: name.trim(),
-          savedAt: new Date().toISOString().slice(0, 10),
-          data: deepClone(state)
-        };
-        persistSavedConfigs();
-        renderScenariosDropdown();
-        showToast(`Escenario "${name.trim()}" guardado para comparar`);
+        openSaveProposalModal();
       };
 
       document.getElementById("ddActionExportJson").onclick = () => {
@@ -7839,6 +8716,11 @@
         if (ui.view === "graph") setTimeout(resizeGraphCanvas, 60);
       };
 
+      document.getElementById("ddItemMeetingMode").onclick = () => {
+        closeAllDropdowns();
+        toggleMeetingMode();
+      };
+
       document.getElementById("btnClearFocus").onclick = () => {
         clearSelection();
         renderAll();
@@ -7884,7 +8766,20 @@
       document.addEventListener("keydown", (e) => {
         if (e.key === "Escape") {
           closeAllDropdowns();
-          if (document.getElementById("modalSugerencias").classList.contains("open")) {
+          const modalIds = [
+            "modalPropuestaRecibida",
+            "modalMesaTrabajo",
+            "modalAbrirPropuesta",
+            "modalCompartirEnlace",
+            "modalGuardarPropuesta"
+          ];
+          const openCollabId = modalIds.find(id => {
+            const m = document.getElementById(id);
+            return m && m.classList.contains("open");
+          });
+          if (openCollabId) {
+            closeModalById(openCollabId);
+          } else if (document.getElementById("modalSugerencias").classList.contains("open")) {
             closeSuggestionsModal();
           } else if (document.getElementById("cardModal").classList.contains("open")) {
             closeCardModal();
@@ -7947,8 +8842,17 @@
         stSide.classList.toggle("on", ui.sidebarOpen);
         document.getElementById("ddItemSidebar").classList.toggle("active", ui.sidebarOpen);
 
+        const stMeet = document.getElementById("ddStatusMeetingMode");
+        const itemMeet = document.getElementById("ddItemMeetingMode");
+        if (stMeet) {
+          stMeet.textContent = ui.meetingMode ? "Activo" : "Inactivo";
+          stMeet.classList.toggle("on", ui.meetingMode);
+        }
+        if (itemMeet) itemMeet.classList.toggle("active", ui.meetingMode);
+        document.body.classList.toggle("meeting-mode", !!ui.meetingMode);
+
         const badgeBeh = document.getElementById("ddBadgeBehavior");
-        const behCount = (ui.transitiveMode ? 1 : 0) + (ui.multiSelectMode ? 1 : 0);
+        const behCount = (ui.transitiveMode ? 1 : 0) + (ui.multiSelectMode ? 1 : 0) + (ui.meetingMode ? 1 : 0);
         if (behCount > 0) {
           badgeBeh.classList.remove("hidden");
           badgeBeh.textContent = behCount;
@@ -8002,12 +8906,1689 @@
         renderSidebar();
       }
 
+      // ===== COLABORACIÓN DOCENTE (CAPA 1 + ENLACE URL + MESA GOOGLE SHEETS) =====
+      const STORAGE_KEY_AUTHOR_NAME = "enlace_curricular_author_name_v1";
+      const STORAGE_KEY_ACTIVE_MESA = "enlace_curricular_active_mesa_v1";
+      const STORAGE_KEY_MESAS_ENDPOINT = "enlace_curricular_mesas_endpoint_v1";
+
+      const MESAS_CONFIG = {
+        endpointUrl: "https://script.google.com/macros/s/AKfycbzdTUb5KRawvt9cZ18T-SsahJkXA3Q9GURcbchEeswSXbsyciLy-viLCk9GjguS_m8/exec",
+        pollIntervalMs: 45000,
+        maxPayloadChars: 85000
+      };
+
+      let mesaPollTimer = null;
+      let mesaPollInFlight = false;
+
+      function openModalById(id) {
+        const el = document.getElementById(id);
+        if (el) el.classList.add("open");
+      }
+
+      function closeModalById(id) {
+        const el = document.getElementById(id);
+        if (el) el.classList.remove("open");
+      }
+
+      function getSavedAuthorName() {
+        try { return localStorage.getItem(STORAGE_KEY_AUTHOR_NAME) || ""; } catch (e) { return ""; }
+      }
+
+      function saveAuthorName(name) {
+        const clean = String(name || "").trim().slice(0, 80);
+        if (!clean) return;
+        try { localStorage.setItem(STORAGE_KEY_AUTHOR_NAME, clean); } catch (e) {}
+      }
+
+      function getCleanBaseUrl() {
+        return window.location.href.split("#")[0].split("?")[0];
+      }
+
+      function resolveMesasEndpoint() {
+        try {
+          const qp = new URLSearchParams(window.location.search).get("mesas_endpoint");
+          if (qp && /^https?:\/\//i.test(qp.trim())) {
+            return qp.trim();
+          }
+        } catch (e) {}
+        try {
+          const ls = localStorage.getItem(STORAGE_KEY_MESAS_ENDPOINT);
+          if (ls && /^https?:\/\//i.test(ls.trim())) {
+            return ls.trim();
+          }
+        } catch (e) {}
+        return String(MESAS_CONFIG.endpointUrl || "").trim();
+      }
+
+      function getUnitDisplayLabel(cursoId, unidadId, ds) {
+        if (!unidadId || unidadId === "SIN_ASIGNAR") return "Sin asignar";
+        return getUnidadNombre(cursoId, unidadId, ds || state);
+      }
+
+      function getCursoShortDisplay(cursoId, ds) {
+        const c = getCursoObj(cursoId, ds);
+        return (c && (c.corto || c.nombre)) ? (c.corto || c.nombre) : cursoId;
+      }
+
+      function serializeScenarioPatch(ds, subjectId = activeSubjectId, meta = {}) {
+        const baseDs = getBaseDatasetForSubject(subjectId) || ds;
+        const baseMap = new Map((baseDs.contenidos || []).map(c => [c.id, c]));
+        const curMap = new Map((ds.contenidos || []).map(c => [c.id, c]));
+
+        const u = {};
+        const allCursos = new Set([
+          ...Object.keys(baseDs.unidades_por_curso || {}),
+          ...Object.keys(ds.unidades_por_curso || {})
+        ]);
+        allCursos.forEach(curId => {
+          const baseUnits = (baseDs.unidades_por_curso && baseDs.unidades_por_curso[curId]) || [];
+          const curUnits = (ds.unidades_por_curso && ds.unidades_por_curso[curId]) || [];
+          if (JSON.stringify(baseUnits) !== JSON.stringify(curUnits)) {
+            u[curId] = deepClone(curUnits);
+          }
+        });
+
+        const d = [];
+        baseMap.forEach((_, id) => {
+          if (!curMap.has(id)) d.push(id);
+        });
+
+        const m = {};
+        const a = [];
+        (ds.contenidos || []).forEach(c => {
+          const b = baseMap.get(c.id);
+          if (!b) {
+            a.push(deepClone(c));
+            return;
+          }
+          const diff = {};
+          if (c.curso !== b.curso) diff.curso = c.curso;
+          if (c.unidad !== b.unidad) diff.unidad = c.unidad;
+          if (Number(c.orden || 0) !== Number(b.orden || 0)) diff.orden = Number(c.orden || 0);
+          if (String(c.nota_equipo || "") !== String(b.nota_equipo || "")) diff.nota_equipo = String(c.nota_equipo || "");
+          if (String(c.semanas || "") !== String(b.semanas || "")) diff.semanas = String(c.semanas || "");
+          if (c.titulo !== b.titulo) diff.titulo = c.titulo;
+          if (c.eje !== b.eje) diff.eje = c.eje;
+          if (c.oa_codigo !== b.oa_codigo) diff.oa_codigo = c.oa_codigo;
+          if (c.oa_texto !== b.oa_texto) diff.oa_texto = c.oa_texto;
+          if (!!c.paes !== !!b.paes) diff.paes = !!c.paes;
+          if (!!c.paes_m1 !== !!b.paes_m1) diff.paes_m1 = !!c.paes_m1;
+          if (!!c.paes_m2 !== !!b.paes_m2) diff.paes_m2 = !!c.paes_m2;
+          if (!!c.solo_paes_m2 !== !!b.solo_paes_m2) diff.solo_paes_m2 = !!c.solo_paes_m2;
+          if (String(c.etiqueta_paes || "") !== String(b.etiqueta_paes || "")) diff.etiqueta_paes = c.etiqueta_paes || "";
+          if (!!c.simce !== !!b.simce) diff.simce = !!c.simce;
+          if (Array.isArray(c.esenciales) && JSON.stringify(c.esenciales) !== JSON.stringify(b.esenciales || [])) {
+            diff.esenciales = [...c.esenciales];
+          }
+          if (Array.isArray(c.complementarios) && JSON.stringify(c.complementarios) !== JSON.stringify(b.complementarios || [])) {
+            diff.complementarios = [...c.complementarios];
+          }
+          if (JSON.stringify(c.siguiente_mismo_anio || []) !== JSON.stringify(b.siguiente_mismo_anio || [])) {
+            diff.siguiente_mismo_anio = [...(c.siguiente_mismo_anio || [])];
+          }
+          if (JSON.stringify(c.previo_mismo_anio || []) !== JSON.stringify(b.previo_mismo_anio || [])) {
+            diff.previo_mismo_anio = [...(c.previo_mismo_anio || [])];
+          }
+          if (Object.keys(diff).length > 0) {
+            m[c.id] = diff;
+          }
+        });
+
+        return {
+          v: 1,
+          s: subjectId,
+          meta: {
+            nombre: String(meta.nombre || "").trim().slice(0, 120),
+            autor: String(meta.autor || "").trim().slice(0, 80),
+            descripcion: String(meta.descripcion || "").trim().slice(0, 400),
+            updatedAt: meta.updatedAt || new Date().toISOString()
+          },
+          u,
+          m,
+          a,
+          d
+        };
+      }
+
+      function applyScenarioPatch(patch, fallbackSubjectId = activeSubjectId) {
+        if (!patch || typeof patch !== "object") {
+          throw new Error("El formato de la propuesta no es válido.");
+        }
+        const sid = patch.s || fallbackSubjectId || activeSubjectId;
+        const baseDs = getBaseDatasetForSubject(sid);
+        if (!baseDs) {
+          throw new Error(`La asignatura "${sid}" aún no está activa en esta versión.`);
+        }
+        const ds = deepClone(baseDs);
+        if (patch.u && typeof patch.u === "object") {
+          Object.entries(patch.u).forEach(([curId, unitsArr]) => {
+            if (Array.isArray(unitsArr)) {
+              ds.unidades_por_curso[curId] = deepClone(unitsArr);
+            }
+          });
+        }
+        if (Array.isArray(patch.d) && patch.d.length) {
+          const delSet = new Set(patch.d);
+          ds.contenidos = ds.contenidos.filter(c => !delSet.has(c.id));
+        }
+        if (patch.m && typeof patch.m === "object") {
+          const byId = new Map(ds.contenidos.map(c => [c.id, c]));
+          Object.entries(patch.m).forEach(([id, diff]) => {
+            const card = byId.get(id);
+            if (card && diff && typeof diff === "object") {
+              Object.assign(card, deepClone(diff));
+            }
+          });
+        }
+        if (Array.isArray(patch.a) && patch.a.length) {
+          const existing = new Set(ds.contenidos.map(c => c.id));
+          patch.a.forEach(newCard => {
+            if (newCard && newCard.id && !existing.has(newCard.id)) {
+              ds.contenidos.push(deepClone(newCard));
+            }
+          });
+        }
+        return {
+          subjectId: sid,
+          dataset: normalizeDatasetPaletteAndCatalogs(ds, sid),
+          meta: patch.meta || {}
+        };
+      }
+
+      function computeProposalDiffSummary(candidateDs, referenceDs) {
+        const refDs = referenceDs || getBaseDatasetForSubject(activeSubjectId) || state;
+        const refMap = new Map((refDs.contenidos || []).map(c => [c.id, c]));
+        const candMap = new Map((candidateDs.contenidos || []).map(c => [c.id, c]));
+
+        const moved = [];
+        const notesChanged = [];
+        const allWithNotes = [];
+        const added = [];
+        const removed = [];
+        const unitChanges = [];
+
+        (candidateDs.contenidos || []).forEach(c => {
+          const r = refMap.get(c.id);
+          if (String(c.nota_equipo || "").trim() || String(c.semanas || "").trim()) {
+            allWithNotes.push({
+              id: c.id,
+              oa_codigo: c.oa_codigo,
+              titulo: c.titulo,
+              nota_equipo: String(c.nota_equipo || "").trim(),
+              semanas: String(c.semanas || "").trim()
+            });
+          }
+          if (!r) {
+            added.push({
+              id: c.id,
+              oa_codigo: c.oa_codigo,
+              titulo: c.titulo,
+              loc: `${getCursoShortDisplay(c.curso, candidateDs)} · ${getUnitDisplayLabel(c.curso, c.unidad, candidateDs)}`
+            });
+            return;
+          }
+          if (c.curso !== r.curso || c.unidad !== r.unidad) {
+            const fromLoc = r.curso === c.curso
+              ? getUnitDisplayLabel(r.curso, r.unidad, refDs)
+              : `${getCursoShortDisplay(r.curso, refDs)} · ${getUnitDisplayLabel(r.curso, r.unidad, refDs)}`;
+            const toLoc = r.curso === c.curso
+              ? getUnitDisplayLabel(c.curso, c.unidad, candidateDs)
+              : `${getCursoShortDisplay(c.curso, candidateDs)} · ${getUnitDisplayLabel(c.curso, c.unidad, candidateDs)}`;
+            moved.push({
+              id: c.id,
+              oa_codigo: c.oa_codigo,
+              titulo: c.titulo,
+              fromLabel: fromLoc,
+              toLabel: toLoc,
+              cursoLabel: getCursoShortDisplay(c.curso, candidateDs)
+            });
+          }
+          if (
+            String(c.nota_equipo || "").trim() !== String(r.nota_equipo || "").trim() ||
+            String(c.semanas || "").trim() !== String(r.semanas || "").trim()
+          ) {
+            notesChanged.push({
+              id: c.id,
+              oa_codigo: c.oa_codigo,
+              titulo: c.titulo,
+              nota_equipo: String(c.nota_equipo || "").trim(),
+              semanas: String(c.semanas || "").trim()
+            });
+          }
+        });
+
+        (refDs.contenidos || []).forEach(r => {
+          if (!candMap.has(r.id)) {
+            removed.push({
+              id: r.id,
+              oa_codigo: r.oa_codigo,
+              titulo: r.titulo,
+              loc: `${getCursoShortDisplay(r.curso, refDs)} · ${getUnitDisplayLabel(r.curso, r.unidad, refDs)}`
+            });
+          }
+        });
+
+        (candidateDs.cursos || []).forEach(cur => {
+          const cuCand = (candidateDs.unidades_por_curso && candidateDs.unidades_por_curso[cur.id]) || [];
+          const cuRef = (refDs.unidades_por_curso && refDs.unidades_por_curso[cur.id]) || [];
+          if (JSON.stringify(cuCand) !== JSON.stringify(cuRef)) {
+            unitChanges.push(`${cur.nombre}: ${cuCand.length} unidades`);
+          }
+        });
+
+        let orderAlerts = 0;
+        (candidateDs.contenidos || []).forEach(c => {
+          orderAlerts += getIntraYearConflicts(c, candidateDs).length;
+        });
+
+        const parts = [];
+        if (moved.length) parts.push(`${moved.length} objetivo(s) cambiaron de unidad`);
+        if (notesChanged.length) parts.push(`${notesChanged.length} nota(s) o tiempos ajustados`);
+        if (added.length) parts.push(`${added.length} objetivo(s) agregado(s)`);
+        if (removed.length) parts.push(`${removed.length} objetivo(s) quitado(s)`);
+        if (unitChanges.length) parts.push(`estructura de unidades ajustada en ${unitChanges.length} curso(s)`);
+        const shortSummary = parts.length ? parts.join(" · ") : "Sin cambios respecto a la comparación";
+
+        const itemsHtml = [];
+        moved.slice(0, 18).forEach(mv => {
+          itemsHtml.push(`<li><strong>${escapeHtml(mv.oa_codigo)}</strong> (${escapeHtml(mv.cursoLabel)}) — ${escapeHtml(mv.titulo)}: pasó de <em>${escapeHtml(mv.fromLabel)}</em> a <strong>${escapeHtml(mv.toLabel)}</strong>.</li>`);
+        });
+        if (moved.length > 18) {
+          itemsHtml.push(`<li>... y ${moved.length - 18} objetivo(s) más en distinta unidad.</li>`);
+        }
+        added.slice(0, 8).forEach(ad => {
+          itemsHtml.push(`<li><strong>Nuevo objetivo:</strong> ${escapeHtml(ad.oa_codigo)} — ${escapeHtml(ad.titulo)} (${escapeHtml(ad.loc)}).</li>`);
+        });
+        removed.slice(0, 8).forEach(rm => {
+          itemsHtml.push(`<li><strong>Objetivo quitado:</strong> ${escapeHtml(rm.oa_codigo)} — ${escapeHtml(rm.titulo)}.</li>`);
+        });
+        notesChanged.slice(0, 10).forEach(nt => {
+          const detail = [nt.semanas ? `Tiempo: ${nt.semanas}` : "", nt.nota_equipo ? `Nota: "${nt.nota_equipo}"` : ""].filter(Boolean).join(" · ");
+          itemsHtml.push(`<li><strong>Nota en ${escapeHtml(nt.oa_codigo)}:</strong> ${escapeHtml(detail || "Nota actualizada")}.</li>`);
+        });
+        unitChanges.forEach(uc => {
+          itemsHtml.push(`<li><strong>Unidades:</strong> ${escapeHtml(uc)}.</li>`);
+        });
+
+        const html = itemsHtml.length
+          ? `<ul class="diff-summary-list">${itemsHtml.join("")}</ul>`
+          : `<div style="font-size:12.2px;color:var(--text-muted)">No hay cambios de unidades, objetivos ni notas respecto a la referencia comparada.</div>`;
+
+        return {
+          moved,
+          notesChanged,
+          allWithNotes,
+          added,
+          removed,
+          unitChanges,
+          orderAlerts,
+          shortSummary,
+          html
+        };
+      }
+
+      // --- Codificación Base64URL + CompressionStream para enlaces (#propuesta=...) ---
+      function bytesToBase64Url(bytes) {
+        let bin = "";
+        const chunk = 0x8000;
+        for (let i = 0; i < bytes.length; i += chunk) {
+          bin += String.fromCharCode.apply(null, bytes.subarray(i, i + chunk));
+        }
+        return btoa(bin).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+      }
+
+      function base64UrlToBytes(b64u) {
+        let b64 = String(b64u || "").replace(/-/g, "+").replace(/_/g, "/");
+        while (b64.length % 4) b64 += "=";
+        const bin = atob(b64);
+        const out = new Uint8Array(bin.length);
+        for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+        return out;
+      }
+
+      async function encodeProposalToHash(patch) {
+        const jsonStr = JSON.stringify(patch);
+        const rawBytes = new TextEncoder().encode(jsonStr);
+        if (typeof CompressionStream === "function") {
+          try {
+            const stream = new Blob([rawBytes]).stream().pipeThrough(new CompressionStream("deflate-raw"));
+            const buf = await new Response(stream).arrayBuffer();
+            return "z1." + bytesToBase64Url(new Uint8Array(buf));
+          } catch (e) {}
+        }
+        return "b1." + bytesToBase64Url(rawBytes);
+      }
+
+      async function decodeProposalFromHash(token) {
+        const clean = String(token || "").trim();
+        if (!clean) throw new Error("El enlace no contiene datos de propuesta.");
+        if (clean.startsWith("z1.")) {
+          if (typeof DecompressionStream !== "function") {
+            throw new Error("Tu navegador no permite abrir enlaces comprimidos; pide el enlace o archivo actualizado.");
+          }
+          const compBytes = base64UrlToBytes(clean.slice(3));
+          const stream = new Blob([compBytes]).stream().pipeThrough(new DecompressionStream("deflate-raw"));
+          const buf = await new Response(stream).arrayBuffer();
+          return JSON.parse(new TextDecoder().decode(new Uint8Array(buf)));
+        }
+        if (clean.startsWith("b1.")) {
+          const rawBytes = base64UrlToBytes(clean.slice(3));
+          return JSON.parse(new TextDecoder().decode(rawBytes));
+        }
+        throw new Error("Formato de enlace no reconocido.");
+      }
+
+      // --- Guardar propuesta con nombre ---
+      function openSaveProposalModal() {
+        const inpNombre = document.getElementById("inpSavePropNombre");
+        const inpAutor = document.getElementById("inpSavePropAutor");
+        const inpNota = document.getElementById("inpSavePropNota");
+        const lblSum = document.getElementById("lblSavePropSummary");
+        const subj = getActiveSubjectMeta();
+        if (inpNombre) inpNombre.value = "";
+        if (inpAutor) inpAutor.value = getSavedAuthorName();
+        if (inpNota) inpNota.value = "";
+        if (lblSum) {
+          const sum = computeProposalDiffSummary(state, getBaseDatasetForSubject(activeSubjectId));
+          lblSum.textContent = `${subj.nombre}: ${sum.shortSummary}`;
+        }
+        openModalById("modalGuardarPropuesta");
+        if (inpNombre) inpNombre.focus();
+      }
+
+      // --- Compartir por enlace (Propuesta A) ---
+      async function refreshShareLinkOutput() {
+        const nombre = (document.getElementById("inpShareNombre").value || "").trim();
+        const autor = (document.getElementById("inpShareAutor").value || "").trim();
+        const descripcion = (document.getElementById("inpShareNota").value || "").trim();
+        if (autor) saveAuthorName(autor);
+
+        const patch = serializeScenarioPatch(state, activeSubjectId, { nombre, autor, descripcion });
+        const token = await encodeProposalToHash(patch);
+        const url = `${getCleanBaseUrl()}#propuesta=${token}`;
+
+        const txtEl = document.getElementById("txtShareUrl");
+        const statsEl = document.getElementById("lblShareStats");
+        const waBtn = document.getElementById("btnShareWhatsapp");
+        const previewEl = document.getElementById("shareDiffPreviewContent");
+
+        if (txtEl) txtEl.value = url;
+        if (statsEl) statsEl.textContent = `Enlace listo (${url.length.toLocaleString("es-CL")} caracteres)`;
+
+        const diff = computeProposalDiffSummary(state, getBaseDatasetForSubject(activeSubjectId));
+        if (previewEl) previewEl.innerHTML = diff.html;
+
+        if (waBtn) {
+          const subj = getActiveSubjectMeta();
+          const titlePart = nombre || `Propuesta de ${subj.nombre}`;
+          const authorPart = autor ? ` (de ${autor})` : "";
+          const msg = `Te comparto "${titlePart}"${authorPart} en Enlace Curricular:\n${url}`;
+          waBtn.href = `https://wa.me/?text=${encodeURIComponent(msg)}`;
+        }
+      }
+
+      async function openShareUrlModal() {
+        const subj = getActiveSubjectMeta();
+        const inpNombre = document.getElementById("inpShareNombre");
+        const inpAutor = document.getElementById("inpShareAutor");
+        const inpNota = document.getElementById("inpShareNota");
+        if (inpNombre && !inpNombre.value.trim()) {
+          inpNombre.value = `Propuesta ${subj.nombre} ${new Date().toISOString().slice(0, 10)}`;
+        }
+        if (inpAutor && !inpAutor.value.trim()) {
+          inpAutor.value = getSavedAuthorName();
+        }
+        if (inpNota) inpNota.value = "";
+        openModalById("modalCompartirEnlace");
+        await refreshShareLinkOutput();
+      }
+
+      // --- Abrir propuesta recibida (resumen legible + acciones) ---
+      function openReceivedProposalModal(opts) {
+        const {
+          dataset,
+          subjectId = activeSubjectId,
+          meta = {},
+          sourceLabel = "Propuesta compartida",
+          conflictMesa = null,
+          remoteUpdateMesa = null
+        } = opts;
+
+        const titleEl = document.getElementById("modalPropuestaRecibidaTitle");
+        const bodyEl = document.getElementById("modalPropuestaRecibidaBody");
+        const footEl = document.getElementById("modalPropuestaRecibidaFoot");
+        if (!titleEl || !bodyEl || !footEl) return;
+
+        const targetSubj = getSubjectMetaById(subjectId);
+        const propName = String(meta.nombre || `Propuesta de ${targetSubj.nombre}`).trim();
+        const propAuthor = String(meta.autor || (conflictMesa && conflictMesa.mesa.ultimoAutor) || (remoteUpdateMesa && remoteUpdateMesa.ultimoAutor) || "").trim();
+        const propDesc = String(meta.descripcion || "").trim();
+
+        const diffVsCurrent = computeProposalDiffSummary(dataset, state);
+        const diffVsOfficial = computeProposalDiffSummary(dataset, getBaseDatasetForSubject(subjectId));
+
+        if (conflictMesa) {
+          titleEl.textContent = "Otro colega guardó cambios antes que tú";
+        } else if (remoteUpdateMesa) {
+          titleEl.textContent = "Cambios nuevos en la mesa de trabajo";
+        } else {
+          titleEl.textContent = "Propuesta recibida";
+        }
+
+        const alertHtml = conflictMesa
+          ? `<div class="collab-box collab-box-warn">
+               <strong>Conflicto detectado en ${escapeHtml(conflictMesa.mesa.codigo)}:</strong>
+               <span>${escapeHtml(conflictMesa.mesa.ultimoAutor || "Otro colega")} guardó la <strong>versión ${Number(conflictMesa.mesa.version)}</strong> mientras tú editabas la versión ${Number(conflictMesa.baseVersion)}. Elige si quieres comparar, adoptar la versión de tu colega o guardar la tuya encima.</span>
+             </div>`
+          : (remoteUpdateMesa
+            ? `<div class="collab-box collab-box-info">
+                 <strong>Actualización disponible en ${escapeHtml(remoteUpdateMesa.codigo)}:</strong>
+                 <span>${escapeHtml(remoteUpdateMesa.ultimoAutor || "Un colega")} guardó la <strong>versión ${Number(remoteUpdateMesa.version)}</strong>.</span>
+               </div>`
+            : "");
+
+        bodyEl.innerHTML = `
+          ${alertHtml}
+          <div class="collab-box">
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap">
+              <strong style="font-size:14px">${escapeHtml(propName)}</strong>
+              <span class="dd-badge">${escapeHtml(sourceLabel)}</span>
+            </div>
+            <div style="font-size:12px;color:var(--text-muted);display:flex;gap:12px;flex-wrap:wrap">
+              <span><strong>Asignatura:</strong> ${escapeHtml(targetSubj.nombre)}</span>
+              ${propAuthor ? `<span><strong>Autor:</strong> ${escapeHtml(propAuthor)}</span>` : ""}
+              ${diffVsOfficial.orderAlerts > 0 ? `<span style="color:var(--danger);font-weight:700">⚠ ${diffVsOfficial.orderAlerts} alerta(s) de orden</span>` : ""}
+            </div>
+            ${propDesc ? `<div style="font-size:12.2px;background:var(--surface);border:1px solid var(--border);border-radius:6px;padding:7px 9px;margin-top:4px">${escapeHtml(propDesc)}</div>` : ""}
+          </div>
+
+          <div class="collab-box">
+            <strong style="font-size:12.2px">Qué cambia respecto a tu tablero actual (${escapeHtml(diffVsCurrent.shortSummary)})</strong>
+            ${diffVsCurrent.html}
+          </div>
+        `;
+
+        const ensureSavedInCompareList = () => {
+          const key = "rec_" + Date.now().toString(36);
+          const label = propAuthor ? `${propName} (${propAuthor})` : propName;
+          savedConfigs[key] = {
+            name: label,
+            author: propAuthor,
+            note: propDesc,
+            savedAt: new Date().toISOString().slice(0, 10),
+            data: deepClone(dataset)
+          };
+          persistSavedConfigs();
+          renderScenariosDropdown();
+          return key;
+        };
+
+        const applyDatasetToCurrent = () => {
+          const currentDiff = computeProposalDiffSummary(state, dataset);
+          if (currentDiff.moved.length || currentDiff.notesChanged.length || currentDiff.added.length || currentDiff.removed.length) {
+            const bKey = "auto_" + Date.now().toString(36);
+            savedConfigs[bKey] = {
+              name: `Respaldo automático (${new Date().toLocaleTimeString("es-CL", { hour: "2-digit", minute: "2-digit" })})`,
+              savedAt: new Date().toISOString().slice(0, 10),
+              data: deepClone(state)
+            };
+            persistSavedConfigs();
+            renderScenariosDropdown();
+          }
+          suppressMesaDirty = true;
+          state = deepClone(dataset);
+          clearSelection();
+          persistState();
+          suppressMesaDirty = false;
+          if (conflictMesa || remoteUpdateMesa) {
+            const mInfo = conflictMesa ? conflictMesa.mesa : remoteUpdateMesa;
+            activeMesa = {
+              codigo: mInfo.codigo,
+              nombreMesa: mInfo.nombreMesa,
+              asignatura: mInfo.asignatura,
+              requiresPin: !!mInfo.requiresPin,
+              version: Number(mInfo.version),
+              ultimoAutor: mInfo.ultimoAutor,
+              actualizadoUtc: mInfo.actualizadoUtc,
+              dirty: false,
+              remoteUpdate: null
+            };
+            saveActiveMesaLocal();
+            updateMesaStatusBar();
+          } else if (activeMesa && activeMesa.asignatura === activeSubjectId) {
+            activeMesa.dirty = true;
+            saveActiveMesaLocal();
+            updateMesaStatusBar();
+          }
+          if (graphState && graphState.initialized) syncGraphFromState();
+          renderAll();
+          closeModalById("modalPropuestaRecibida");
+          showToast(`Propuesta aplicada: ${propName}`);
+        };
+
+        footEl.innerHTML = "";
+
+        const btnClose = document.createElement("button");
+        btnClose.type = "button";
+        btnClose.className = "btn";
+        btnClose.textContent = "Cerrar";
+        btnClose.onclick = () => closeModalById("modalPropuestaRecibida");
+        footEl.appendChild(btnClose);
+
+        if (!conflictMesa && !remoteUpdateMesa) {
+          const btnSaveOnly = document.createElement("button");
+          btnSaveOnly.type = "button";
+          btnSaveOnly.className = "btn";
+          btnSaveOnly.textContent = "Guardar en mis propuestas";
+          btnSaveOnly.onclick = () => {
+            ensureSavedInCompareList();
+            closeModalById("modalPropuestaRecibida");
+            showToast(`Guardada en "Propuestas y compartir": ${propName}`);
+          };
+          footEl.appendChild(btnSaveOnly);
+        }
+
+        const btnCompare = document.createElement("button");
+        btnCompare.type = "button";
+        btnCompare.className = "btn";
+        btnCompare.textContent = "Ver diferencias (Comparar)";
+        btnCompare.onclick = () => {
+          const k = ensureSavedInCompareList();
+          ui.compareLeft = "__CURRENT__";
+          ui.compareRight = k;
+          closeModalById("modalPropuestaRecibida");
+          switchView("compare");
+        };
+        footEl.appendChild(btnCompare);
+
+        const btnApply = document.createElement("button");
+        btnApply.type = "button";
+        btnApply.className = "btn btn-primary";
+        btnApply.textContent = (conflictMesa || remoteUpdateMesa)
+          ? `Cargar la versión de ${propAuthor || "colega"}`
+          : "Aplicar a mi tablero";
+        btnApply.onclick = applyDatasetToCurrent;
+        footEl.appendChild(btnApply);
+
+        if (conflictMesa) {
+          const btnForce = document.createElement("button");
+          btnForce.type = "button";
+          btnForce.className = "btn btn-danger";
+          btnForce.textContent = "Guardar mi versión de todos modos";
+          btnForce.onclick = async () => {
+            closeModalById("modalPropuestaRecibida");
+            await saveActiveMesa({ force: true, baseVersion: Number(conflictMesa.mesa.version) });
+          };
+          footEl.appendChild(btnForce);
+        }
+
+        openModalById("modalPropuestaRecibida");
+      }
+
+      // --- Abrir propuesta de un colega (enlace, código o archivo) ---
+      function openColleagueProposalModal() {
+        const inp = document.getElementById("inpOpenProposalLink");
+        const err = document.getElementById("openProposalError");
+        if (inp) inp.value = "";
+        if (err) { err.classList.add("is-hidden"); err.textContent = ""; }
+        openModalById("modalAbrirPropuesta");
+        if (inp) inp.focus();
+      }
+
+      async function handleOpenColleagueInput(rawText) {
+        const errEl = document.getElementById("openProposalError");
+        const setErr = (msg) => {
+          if (!errEl) return;
+          errEl.textContent = msg;
+          errEl.classList.remove("is-hidden");
+        };
+        if (errEl) errEl.classList.add("is-hidden");
+
+        const val = String(rawText || "").trim();
+        if (!val) {
+          setErr("Pega un enlace compartido o escribe un código de mesa.");
+          return;
+        }
+
+        const hashMatch = val.match(/#propuesta=([^&\s]+)/i);
+        if (hashMatch) {
+          try {
+            const patch = await decodeProposalFromHash(decodeURIComponent(hashMatch[1]));
+            const res = applyScenarioPatch(patch, activeSubjectId);
+            if (res.subjectId !== activeSubjectId) {
+              const okSwitch = switchSubject(res.subjectId, { silent: true });
+              if (!okSwitch) {
+                setErr(`La asignatura "${res.subjectId}" aún no está activa.`);
+                return;
+              }
+            }
+            closeModalById("modalAbrirPropuesta");
+            openReceivedProposalModal({
+              dataset: res.dataset,
+              subjectId: res.subjectId,
+              meta: res.meta,
+              sourceLabel: "Enlace compartido"
+            });
+          } catch (e) {
+            setErr("No pudimos leer ese enlace: " + (e.message || "enlace incompleto."));
+          }
+          return;
+        }
+
+        const mesaQueryMatch = val.match(/[?&]mesa=([A-Za-z0-9-]+)/i);
+        const codeCandidate = mesaQueryMatch
+          ? mesaQueryMatch[1].toUpperCase()
+          : (/^[A-Za-z]{2,5}-[A-Za-z0-9]{3,6}$/.test(val) ? val.toUpperCase() : "");
+
+        if (codeCandidate) {
+          closeModalById("modalAbrirPropuesta");
+          openMesaModal("join", codeCandidate);
+          return;
+        }
+
+        setErr("No reconocimos un enlace de propuesta ni un código de mesa válido.");
+      }
+
+      function handleColleagueFileObject(file) {
+        if (!file) return;
+        const errEl = document.getElementById("openProposalError");
+        const reader = new FileReader();
+        reader.onload = () => {
+          try {
+            const parsed = JSON.parse(reader.result);
+            if (parsed && parsed.v === 1 && parsed.s && parsed.m) {
+              const res = applyScenarioPatch(parsed, activeSubjectId);
+              if (res.subjectId !== activeSubjectId) switchSubject(res.subjectId, { silent: true });
+              closeModalById("modalAbrirPropuesta");
+              openReceivedProposalModal({
+                dataset: res.dataset,
+                subjectId: res.subjectId,
+                meta: res.meta,
+                sourceLabel: "Archivo compartido"
+              });
+              return;
+            }
+            const ds = normalizeDatasetPaletteAndCatalogs(parsed, activeSubjectId);
+            if (!ds || !Array.isArray(ds.contenidos)) throw new Error("El archivo no corresponde a una propuesta de Enlace Curricular.");
+            closeModalById("modalAbrirPropuesta");
+            openReceivedProposalModal({
+              dataset: ds,
+              subjectId: activeSubjectId,
+              meta: { nombre: file.name.replace(/\.json$/i, "") },
+              sourceLabel: "Archivo del computador"
+            });
+          } catch (err) {
+            if (errEl) {
+              errEl.textContent = "No pudimos abrir ese archivo: " + err.message;
+              errEl.classList.remove("is-hidden");
+            }
+          }
+        };
+        reader.readAsText(file);
+      }
+
+      // --- Modo reunión, Acta PDF (impresión) y Excel (.csv) ---
+      function toggleMeetingMode(forceVal) {
+        ui.meetingMode = typeof forceVal === "boolean" ? forceVal : !ui.meetingMode;
+        updateToolbarButtonsState();
+        showToast(ui.meetingMode ? "Modo reunión activado" : "Modo reunión desactivado");
+      }
+
+      function printProposalReport() {
+        const area = document.getElementById("printReportArea");
+        if (!area) return;
+        const subj = getActiveSubjectMeta();
+        const baseDs = getBaseDatasetForSubject(activeSubjectId);
+        const diff = computeProposalDiffSummary(state, baseDs);
+        const fecha = new Date().toLocaleDateString("es-CL", { year: "numeric", month: "long", day: "numeric" });
+        const author = getSavedAuthorName();
+        const mesaInfo = activeMesa ? `${activeMesa.nombreMesa} (${activeMesa.codigo} · v${activeMesa.version})` : "";
+
+        let coursesHtml = "";
+        (state.cursos || []).forEach(curso => {
+          const units = [...(state.unidades_por_curso[curso.id] || []), { id: "SIN_ASIGNAR", nombre: "Sin asignar" }];
+          let rowsHtml = "";
+          units.forEach(u => {
+            const cards = (state.contenidos || [])
+              .filter(c => c.curso === curso.id && c.unidad === u.id)
+              .sort((a, b) => (a.orden || 0) - (b.orden || 0));
+            cards.forEach(c => {
+              const refCard = baseDs ? getCardById(c.id, baseDs) : null;
+              let cambioTxt = "Igual";
+              if (!refCard) cambioTxt = "Nuevo";
+              else if (refCard.unidad !== c.unidad || refCard.curso !== c.curso) {
+                cambioTxt = `Antes: ${getUnitDisplayLabel(refCard.curso, refCard.unidad, baseDs)}`;
+              }
+              const pruebas = [
+                c.paes_m1 ? "M1" : "",
+                c.paes_m2 ? (c.solo_paes_m2 ? "Solo M2" : "M2") : "",
+                c.simce ? "SIMCE" : ""
+              ].filter(Boolean).join(" / ") || "—";
+
+              rowsHtml += `
+                <tr>
+                  <td><strong>${escapeHtml(u.nombre)}</strong></td>
+                  <td>${escapeHtml(c.oa_codigo)}</td>
+                  <td>${escapeHtml(c.titulo)}</td>
+                  <td>${escapeHtml(c.eje)}</td>
+                  <td>${escapeHtml(pruebas)}</td>
+                  <td>${escapeHtml(c.semanas || "—")}</td>
+                  <td>${escapeHtml(c.nota_equipo || "—")}</td>
+                  <td>${escapeHtml(cambioTxt)}</td>
+                </tr>
+              `;
+            });
+          });
+          if (rowsHtml) {
+            coursesHtml += `
+              <h2 class="print-course-title">${escapeHtml(curso.nombre)}</h2>
+              <table class="print-table">
+                <thead>
+                  <tr>
+                    <th style="width:13%">Unidad</th>
+                    <th style="width:10%">OA</th>
+                    <th style="width:24%">Objetivo</th>
+                    <th style="width:13%">Eje</th>
+                    <th style="width:10%">Pruebas</th>
+                    <th style="width:8%">Tiempo</th>
+                    <th style="width:14%">Nota equipo</th>
+                    <th style="width:8%">Estado</th>
+                  </tr>
+                </thead>
+                <tbody>${rowsHtml}</tbody>
+              </table>
+            `;
+          }
+        });
+
+        area.innerHTML = `
+          <div class="print-header">
+            <h1>Acta de Planificación Curricular · ${escapeHtml(subj.nombre)}</h1>
+            <div class="print-meta">
+              <strong>Fecha:</strong> ${escapeHtml(fecha)}
+              ${author ? ` · <strong>Responsable:</strong> ${escapeHtml(author)}` : ""}
+              ${mesaInfo ? ` · <strong>Mesa:</strong> ${escapeHtml(mesaInfo)}` : ""}
+            </div>
+          </div>
+          <div class="print-summary-box">
+            <strong>Resumen respecto a la referencia oficial MINEDUC:</strong> ${escapeHtml(diff.shortSummary)}
+            ${diff.orderAlerts > 0 ? `<div style="color:#b91c1c;margin-top:4px"><strong>Alertas de secuencia:</strong> ${diff.orderAlerts} objetivo(s) quedaron antes de un prerrequisito indispensable dentro del mismo año.</div>` : ""}
+          </div>
+          ${coursesHtml}
+        `;
+        window.print();
+      }
+
+      function csvCell(val) {
+        let s = String(val == null ? "" : val).replace(/\r?\n/g, " ");
+        if (/^[=+\-@\t]/.test(s)) s = "'" + s;
+        return '"' + s.replace(/"/g, '""') + '"';
+      }
+
+      function exportExcelCsv() {
+        const baseDs = getBaseDatasetForSubject(activeSubjectId);
+        const headers = [
+          "Curso",
+          "Unidad",
+          "Orden",
+          "Codigo_OA",
+          "Titulo",
+          "Eje",
+          "PAES_M1",
+          "PAES_M2",
+          "SIMCE",
+          "Semanas",
+          "Nota_del_equipo",
+          "Cambio_respecto_a_oficial"
+        ];
+        const lines = [headers.map(csvCell).join(";")];
+
+        (state.cursos || []).forEach(curso => {
+          const units = [...(state.unidades_por_curso[curso.id] || []), { id: "SIN_ASIGNAR", nombre: "Sin asignar" }];
+          units.forEach(u => {
+            const cards = (state.contenidos || [])
+              .filter(c => c.curso === curso.id && c.unidad === u.id)
+              .sort((a, b) => (a.orden || 0) - (b.orden || 0));
+            cards.forEach((c, idx) => {
+              const refCard = baseDs ? getCardById(c.id, baseDs) : null;
+              let cambio = "Sin cambio";
+              if (!refCard) cambio = "Objetivo nuevo";
+              else if (refCard.curso !== c.curso || refCard.unidad !== c.unidad) {
+                cambio = `Antes en ${getCursoShortDisplay(refCard.curso, baseDs)} · ${getUnitDisplayLabel(refCard.curso, refCard.unidad, baseDs)}`;
+              }
+              lines.push([
+                curso.nombre,
+                u.nombre,
+                idx + 1,
+                c.oa_codigo,
+                c.titulo,
+                c.eje,
+                c.paes_m1 ? "Sí" : "No",
+                c.paes_m2 ? (c.solo_paes_m2 ? "Solo M2" : "Sí") : "No",
+                c.simce ? "Sí" : "No",
+                c.semanas || "",
+                c.nota_equipo || "",
+                cambio
+              ].map(csvCell).join(";"));
+            });
+          });
+        });
+
+        const csvContent = "\uFEFF" + lines.join("\r\n");
+        const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8" });
+        const a = document.createElement("a");
+        a.href = URL.createObjectURL(blob);
+        a.download = `Planificacion_Enlace_Curricular_${activeSubjectId}_${new Date().toISOString().slice(0, 10)}.csv`;
+        a.click();
+        showToast("Tabla para Excel (.csv) descargada");
+      }
+
+      // --- Mesas de trabajo en equipo (Propuesta B · Google Sheets) ---
+      function saveActiveMesaLocal() {
+        try {
+          if (activeMesa) {
+            localStorage.setItem(STORAGE_KEY_ACTIVE_MESA, JSON.stringify(activeMesa));
+          } else {
+            localStorage.removeItem(STORAGE_KEY_ACTIVE_MESA);
+          }
+        } catch (e) {}
+      }
+
+      function loadActiveMesaLocal() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY_ACTIVE_MESA);
+          if (!raw) return null;
+          const parsed = JSON.parse(raw);
+          return (parsed && parsed.codigo) ? parsed : null;
+        } catch (e) {
+          return null;
+        }
+      }
+
+      function setMesaFeedback(kind, msg) {
+        const box = document.getElementById("mesaFeedbackBox");
+        if (!box) return;
+        if (!msg) {
+          box.className = "suggest-status is-hidden";
+          box.textContent = "";
+          return;
+        }
+        box.className = `suggest-status is-${kind}`;
+        box.textContent = msg;
+      }
+
+      async function callMesasApi(bodyObj) {
+        const endpoint = resolveMesasEndpoint();
+        if (!endpoint) {
+          const err = new Error("Falta conectar la planilla de mesas de Google Sheets.");
+          err.code = "SIN_ENDPOINT";
+          throw err;
+        }
+        const resp = await fetch(endpoint, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify({ ...bodyObj, _website: "" }),
+          redirect: "follow"
+        });
+        if (!resp.ok) {
+          throw new Error(`No se pudo conectar con el servicio (HTTP ${resp.status}).`);
+        }
+        return await resp.json();
+      }
+
+      function updateMesaStatusBar() {
+        const bar = document.getElementById("mesaStatusBar");
+        const topBtn = document.getElementById("btnMesaTrabajo");
+        const lblBtn = document.getElementById("lblBtnMesa");
+        const btnSave = document.getElementById("btnMesaBarSave");
+        const btnRemote = document.getElementById("btnMesaBarUpdateRemote");
+
+        if (!activeMesa) {
+          if (bar) bar.classList.add("hidden");
+          if (topBtn) topBtn.classList.remove("is-connected", "has-dirty");
+          if (lblBtn) lblBtn.textContent = "Mesa de equipo";
+          return;
+        }
+
+        if (topBtn) {
+          topBtn.classList.add("is-connected");
+          topBtn.classList.toggle("has-dirty", !!activeMesa.dirty);
+        }
+        if (lblBtn) lblBtn.textContent = activeMesa.codigo;
+
+        if (!bar) return;
+        bar.classList.remove("hidden");
+        bar.classList.toggle("is-dirty", !!activeMesa.dirty);
+        bar.classList.toggle("has-remote-update", !!activeMesa.remoteUpdate);
+
+        document.getElementById("lblMesaBarName").textContent = activeMesa.nombreMesa || "Mesa de equipo";
+        document.getElementById("lblMesaBarCode").textContent = activeMesa.codigo;
+        document.getElementById("lblMesaBarVersion").textContent = `v${Number(activeMesa.version || 1)}`;
+
+        const statusEl = document.getElementById("lblMesaBarStatus");
+        if (activeMesa.remoteUpdate) {
+          statusEl.textContent = `Hay cambios nuevos de ${activeMesa.remoteUpdate.ultimoAutor || "un colega"} (v${activeMesa.remoteUpdate.version})`;
+          if (btnRemote) btnRemote.classList.remove("is-hidden");
+        } else {
+          if (btnRemote) btnRemote.classList.add("is-hidden");
+          if (activeMesa.dirty) {
+            statusEl.textContent = "Cambios locales sin guardar en la mesa";
+          } else {
+            const authTxt = activeMesa.ultimoAutor ? ` · Último cambio: ${activeMesa.ultimoAutor}` : "";
+            statusEl.textContent = `Al día${authTxt}`;
+          }
+        }
+        if (btnSave) {
+          btnSave.textContent = activeMesa.dirty ? "Guardar cambios en la mesa *" : "Guardar en la mesa";
+        }
+      }
+
+      function renderMesaModalActivePane() {
+        const emptyEl = document.getElementById("mesaActiveEmpty");
+        const contentEl = document.getElementById("mesaActiveContent");
+        const pinRow = document.getElementById("mesaActivePinRow");
+        if (!emptyEl || !contentEl) return;
+
+        if (!activeMesa) {
+          emptyEl.classList.remove("is-hidden");
+          contentEl.classList.add("is-hidden");
+          return;
+        }
+
+        emptyEl.classList.add("is-hidden");
+        contentEl.classList.remove("is-hidden");
+
+        const subj = getSubjectMetaById(activeMesa.asignatura);
+        document.getElementById("lblMesaActiveTitle").textContent = activeMesa.nombreMesa;
+        document.getElementById("lblMesaActiveCode").textContent = activeMesa.codigo;
+        document.getElementById("lblMesaActiveMeta").textContent =
+          `${subj.nombre} · Versión ${activeMesa.version} · Último cambio: ${activeMesa.ultimoAutor || "Equipo"} · ${activeMesa.requiresPin ? "Protegida con clave" : "Acceso abierto con código"}`;
+        document.getElementById("txtMesaFixedUrl").value = `${getCleanBaseUrl()}?mesa=${encodeURIComponent(activeMesa.codigo)}`;
+
+        if (pinRow) {
+          pinRow.classList.toggle("is-hidden", !activeMesa.requiresPin);
+          const inpPin = document.getElementById("inpMesaActivePin");
+          if (inpPin && mesaSessionPin && !inpPin.value) inpPin.value = mesaSessionPin;
+        }
+      }
+
+      function switchMesaTab(tabKey) {
+        const tabs = { join: "tabMesaJoin", create: "tabMesaCreate", active: "tabMesaActive" };
+        document.querySelectorAll("[data-mesa-tab]").forEach(b => {
+          b.classList.toggle("active", b.dataset.mesaTab === tabKey);
+        });
+        Object.entries(tabs).forEach(([k, elId]) => {
+          const el = document.getElementById(elId);
+          if (el) el.classList.toggle("is-hidden", k !== tabKey);
+        });
+        if (tabKey === "active") renderMesaModalActivePane();
+      }
+
+      function openMesaModal(preferredTab = null, prefillCode = "") {
+        const warnEl = document.getElementById("mesaEndpointWarning");
+        const endpoint = resolveMesasEndpoint();
+        if (warnEl) warnEl.classList.toggle("is-hidden", !!endpoint);
+        const inpOver = document.getElementById("inpMesaEndpointOverride");
+        if (inpOver) {
+          try { inpOver.value = localStorage.getItem(STORAGE_KEY_MESAS_ENDPOINT) || ""; } catch (e) {}
+        }
+
+        setMesaFeedback(null, "");
+        const savedName = getSavedAuthorName();
+        const inpJoinCode = document.getElementById("inpMesaJoinCode");
+        const inpJoinAuth = document.getElementById("inpMesaJoinAuthor");
+        const inpCreateAuth = document.getElementById("inpMesaCreateAuthor");
+        const lblSubj = document.getElementById("lblMesaCreateSubject");
+
+        if (prefillCode && inpJoinCode) inpJoinCode.value = prefillCode;
+        if (inpJoinAuth && !inpJoinAuth.value) inpJoinAuth.value = savedName;
+        if (inpCreateAuth && !inpCreateAuth.value) inpCreateAuth.value = savedName;
+        if (lblSubj) lblSubj.textContent = getActiveSubjectMeta().nombre;
+
+        const targetTab = preferredTab || (activeMesa ? "active" : "join");
+        switchMesaTab(targetTab);
+        openModalById("modalMesaTrabajo");
+        if (targetTab === "active" && activeMesa && endpoint) {
+          loadMesaHistory();
+        }
+      }
+
+      async function joinMesaByCode(code, authorName, pin = "", opts = {}) {
+        const cleanCode = String(code || "").trim().toUpperCase();
+        if (!cleanCode) {
+          setMesaFeedback("error", "Escribe el código de la mesa (por ejemplo MAT-4K8P).");
+          return false;
+        }
+        const author = String(authorName || "").trim() || getSavedAuthorName() || "Equipo docente";
+        saveAuthorName(author);
+
+        setMesaFeedback("info", `Conectando a la mesa ${cleanCode}...`);
+        try {
+          const res = await callMesasApi({ action: "get", codigo: cleanCode });
+          if (!res || !res.ok || !res.mesa) {
+            setMesaFeedback("error", (res && res.error) || "No encontramos esa mesa.");
+            return false;
+          }
+
+          const m = res.mesa;
+          const patch = JSON.parse(m.payload);
+          const applied = applyScenarioPatch(patch, m.asignatura);
+
+          if (applied.subjectId !== activeSubjectId) {
+            const switched = switchSubject(applied.subjectId, { silent: true });
+            if (!switched) {
+              setMesaFeedback("error", `La asignatura "${applied.subjectId}" no está disponible.`);
+              return false;
+            }
+          }
+
+          const diffLocal = computeProposalDiffSummary(state, getBaseDatasetForSubject(activeSubjectId));
+          if (!opts.skipBackup && (!activeMesa || activeMesa.codigo !== m.codigo) &&
+              (diffLocal.moved.length || diffLocal.notesChanged.length || diffLocal.added.length || diffLocal.removed.length)) {
+            const bKey = "auto_" + Date.now().toString(36);
+            savedConfigs[bKey] = {
+              name: `Respaldo local previo a ${m.codigo}`,
+              savedAt: new Date().toISOString().slice(0, 10),
+              data: deepClone(state)
+            };
+            persistSavedConfigs();
+            renderScenariosDropdown();
+          }
+
+          suppressMesaDirty = true;
+          state = deepClone(applied.dataset);
+          clearSelection();
+          persistState();
+          suppressMesaDirty = false;
+
+          mesaSessionPin = String(pin || "").trim();
+          activeMesa = {
+            codigo: m.codigo,
+            nombreMesa: m.nombreMesa,
+            asignatura: applied.subjectId,
+            requiresPin: !!m.requiresPin,
+            version: Number(m.version || 1),
+            ultimoAutor: m.ultimoAutor,
+            actualizadoUtc: m.actualizadoUtc,
+            dirty: false,
+            remoteUpdate: null
+          };
+          saveActiveMesaLocal();
+          updateMesaStatusBar();
+          if (graphState && graphState.initialized) syncGraphFromState();
+          renderAll();
+
+          setMesaFeedback("success", `Conectado a "${m.nombreMesa}" (${m.codigo}, versión ${m.version}).`);
+          renderMesaModalActivePane();
+          switchMesaTab("active");
+          loadMesaHistory();
+          showToast(`Conectado a mesa ${m.nombreMesa} (${m.codigo})`);
+          return true;
+        } catch (err) {
+          setMesaFeedback("error", err.message || "Error al conectar con la mesa.");
+          return false;
+        }
+      }
+
+      async function createNewMesa(nombreMesa, authorName, pin = "") {
+        const cleanName = String(nombreMesa || "").trim();
+        if (!cleanName) {
+          setMesaFeedback("error", "Escribe un nombre para identificar la mesa de trabajo.");
+          return;
+        }
+        const author = String(authorName || "").trim() || getSavedAuthorName() || "Equipo docente";
+        saveAuthorName(author);
+
+        const patch = serializeScenarioPatch(state, activeSubjectId, {
+          nombre: cleanName,
+          autor: author,
+          updatedAt: new Date().toISOString()
+        });
+        const payloadStr = JSON.stringify(patch);
+        if (payloadStr.length > MESAS_CONFIG.maxPayloadChars) {
+          setMesaFeedback("error", "La propuesta supera el máximo permitido para sincronizar. Reduce notas muy largas.");
+          return;
+        }
+        const diff = computeProposalDiffSummary(state, getBaseDatasetForSubject(activeSubjectId));
+
+        setMesaFeedback("info", "Creando mesa en Google Sheets...");
+        try {
+          const res = await callMesasApi({
+            action: "create",
+            nombreMesa: cleanName,
+            asignatura: activeSubjectId,
+            autor: author,
+            pin: String(pin || "").trim(),
+            resumenCambios: diff.shortSummary,
+            payload: payloadStr
+          });
+          if (!res || !res.ok || !res.mesa) {
+            setMesaFeedback("error", (res && res.error) || "No se pudo crear la mesa.");
+            return;
+          }
+
+          const m = res.mesa;
+          mesaSessionPin = String(pin || "").trim();
+          activeMesa = {
+            codigo: m.codigo,
+            nombreMesa: m.nombreMesa,
+            asignatura: m.asignatura,
+            requiresPin: !!m.requiresPin,
+            version: Number(m.version || 1),
+            ultimoAutor: m.ultimoAutor,
+            actualizadoUtc: m.actualizadoUtc,
+            dirty: false,
+            remoteUpdate: null
+          };
+          saveActiveMesaLocal();
+          updateMesaStatusBar();
+          renderMesaModalActivePane();
+          switchMesaTab("active");
+          setMesaFeedback("success", `Mesa creada: código ${m.codigo}. Comparte este código o el enlace permanente con tu equipo.`);
+          loadMesaHistory();
+          showToast(`Mesa creada: ${m.codigo}`);
+        } catch (err) {
+          setMesaFeedback("error", err.message || "Error al crear la mesa.");
+        }
+      }
+
+      async function saveActiveMesa(opts = {}) {
+        if (!activeMesa) {
+          openMesaModal("join");
+          return;
+        }
+        if (activeMesa.asignatura !== activeSubjectId) {
+          showToast(`Cambia a ${getSubjectMetaById(activeMesa.asignatura).nombre} para guardar en ${activeMesa.codigo}.`);
+          return;
+        }
+
+        const pinInput = document.getElementById("inpMesaActivePin");
+        const pin = mesaSessionPin || (pinInput ? pinInput.value.trim() : "");
+        if (activeMesa.requiresPin && !pin) {
+          openMesaModal("active");
+          setMesaFeedback("error", "Ingresa la clave de edición de esta mesa para poder guardar.");
+          if (pinInput) pinInput.focus();
+          return;
+        }
+        if (pin) mesaSessionPin = pin;
+
+        let author = getSavedAuthorName();
+        if (!author) {
+          const asked = prompt("Escribe tu nombre para registrar quién guardó este cambio:");
+          if (!asked || !asked.trim()) return;
+          author = asked.trim();
+          saveAuthorName(author);
+        }
+
+        const patch = serializeScenarioPatch(state, activeSubjectId, {
+          nombre: activeMesa.nombreMesa,
+          autor: author,
+          updatedAt: new Date().toISOString()
+        });
+        const payloadStr = JSON.stringify(patch);
+        if (payloadStr.length > MESAS_CONFIG.maxPayloadChars) {
+          showToast("La propuesta supera el máximo permitido para sincronizar.");
+          return;
+        }
+        const diff = computeProposalDiffSummary(state, getBaseDatasetForSubject(activeSubjectId));
+
+        const btnBarSave = document.getElementById("btnMesaBarSave");
+        if (btnBarSave) btnBarSave.disabled = true;
+        setMesaFeedback("info", "Guardando cambios en la mesa...");
+
+        try {
+          const res = await callMesasApi({
+            action: "save",
+            codigo: activeMesa.codigo,
+            baseVersion: opts.baseVersion != null ? Number(opts.baseVersion) : Number(activeMesa.version),
+            force: opts.force === true,
+            autor: author,
+            pin: pin,
+            resumenCambios: diff.shortSummary,
+            payload: payloadStr
+          });
+
+          if (!res) throw new Error("Respuesta vacía del servicio.");
+
+          if (!res.ok && res.code === "CONFLICTO_VERSION" && res.mesa) {
+            const remoteM = res.mesa;
+            const remotePatch = JSON.parse(remoteM.payload);
+            const remoteApplied = applyScenarioPatch(remotePatch, remoteM.asignatura);
+            setMesaFeedback("error", res.error);
+            closeModalById("modalMesaTrabajo");
+            openReceivedProposalModal({
+              dataset: remoteApplied.dataset,
+              subjectId: remoteApplied.subjectId,
+              meta: {
+                nombre: `${remoteM.nombreMesa} (v${remoteM.version})`,
+                autor: remoteM.ultimoAutor,
+                descripcion: remoteM.resumenCambios
+              },
+              sourceLabel: `Mesa ${remoteM.codigo} · v${remoteM.version}`,
+              conflictMesa: {
+                mesa: remoteM,
+                baseVersion: activeMesa.version,
+                pin
+              }
+            });
+            return;
+          }
+
+          if (!res.ok) {
+            if (res.code === "PIN_INVALIDO") {
+              mesaSessionPin = "";
+              openMesaModal("active");
+            }
+            setMesaFeedback("error", res.error || "No se pudo guardar en la mesa.");
+            showToast(res.error || "No se pudo guardar en la mesa");
+            return;
+          }
+
+          const m = res.mesa;
+          activeMesa.version = Number(m.version);
+          activeMesa.ultimoAutor = m.ultimoAutor;
+          activeMesa.actualizadoUtc = m.actualizadoUtc;
+          activeMesa.dirty = false;
+          activeMesa.remoteUpdate = null;
+          saveActiveMesaLocal();
+          updateMesaStatusBar();
+          renderMesaModalActivePane();
+          setMesaFeedback("success", `Guardado en ${m.codigo} (versión ${m.version}).`);
+          showToast(`Guardado en la mesa (${m.codigo} · v${m.version})`);
+          if (document.getElementById("modalMesaTrabajo").classList.contains("open")) {
+            loadMesaHistory();
+          }
+        } catch (err) {
+          setMesaFeedback("error", err.message || "Error al guardar en la mesa.");
+          showToast(err.message || "Error al guardar en la mesa");
+        } finally {
+          if (btnBarSave) btnBarSave.disabled = false;
+        }
+      }
+
+      async function refreshActiveMesa(interactive = true) {
+        if (!activeMesa) return;
+        try {
+          const res = await callMesasApi({ action: "get", codigo: activeMesa.codigo });
+          if (!res || !res.ok || !res.mesa) {
+            if (interactive) setMesaFeedback("error", (res && res.error) || "No se pudo consultar la mesa.");
+            return;
+          }
+          const m = res.mesa;
+          if (Number(m.version) > Number(activeMesa.version)) {
+            activeMesa.remoteUpdate = {
+              version: Number(m.version),
+              ultimoAutor: m.ultimoAutor,
+              resumenCambios: m.resumenCambios,
+              mesa: m
+            };
+            saveActiveMesaLocal();
+            updateMesaStatusBar();
+            if (interactive) {
+              const applied = applyScenarioPatch(JSON.parse(m.payload), m.asignatura);
+              closeModalById("modalMesaTrabajo");
+              openReceivedProposalModal({
+                dataset: applied.dataset,
+                subjectId: applied.subjectId,
+                meta: {
+                  nombre: `${m.nombreMesa} (v${m.version})`,
+                  autor: m.ultimoAutor,
+                  descripcion: m.resumenCambios
+                },
+                sourceLabel: `Mesa ${m.codigo} · v${m.version}`,
+                remoteUpdateMesa: m
+              });
+            }
+          } else if (interactive) {
+            setMesaFeedback("success", `La mesa está al día (versión ${m.version}).`);
+            showToast(`Mesa al día (v${m.version})`);
+          }
+        } catch (err) {
+          if (interactive) setMesaFeedback("error", err.message || "No se pudo actualizar.");
+        }
+      }
+
+      async function loadMesaHistory() {
+        const listEl = document.getElementById("mesaHistoryList");
+        if (!listEl || !activeMesa) return;
+        listEl.innerHTML = `<span style="font-size:12px;color:var(--text-muted)">Cargando historial...</span>`;
+        try {
+          const res = await callMesasApi({ action: "history", codigo: activeMesa.codigo });
+          if (!res || !res.ok) {
+            listEl.innerHTML = `<span style="font-size:12px;color:var(--danger)">${escapeHtml((res && res.error) || "No se pudo cargar el historial.")}</span>`;
+            return;
+          }
+          const items = res.history || [];
+          if (!items.length) {
+            listEl.innerHTML = `<span style="font-size:12px;color:var(--text-muted)">No hay versiones registradas aún.</span>`;
+            return;
+          }
+          listEl.innerHTML = "";
+          items.forEach(item => {
+            const row = document.createElement("div");
+            row.className = "mesa-history-item";
+            const isCurrent = Number(item.version) === Number(res.currentVersion);
+            const dt = item.fechaUtc ? new Date(item.fechaUtc).toLocaleString("es-CL", { dateStyle: "short", timeStyle: "short" }) : "";
+            row.innerHTML = `
+              <div class="mesa-history-meta">
+                <div><strong>v${Number(item.version)}</strong> · ${escapeHtml(item.autor || "Equipo")} · <span style="color:var(--text-muted)">${escapeHtml(item.accion || "")}</span></div>
+                <div style="color:var(--text-muted)">${escapeHtml(dt)}${item.resumenCambios ? ` · ${escapeHtml(item.resumenCambios)}` : ""}</div>
+              </div>
+              <div>
+                ${isCurrent
+                  ? `<span class="dd-status on">Actual</span>`
+                  : `<button type="button" class="btn btn-sm" data-restore-ver="${Number(item.version)}">Restaurar</button>`}
+              </div>
+            `;
+            const btnRes = row.querySelector("[data-restore-ver]");
+            if (btnRes) {
+              btnRes.onclick = () => restoreMesaVersion(Number(item.version));
+            }
+            listEl.appendChild(row);
+          });
+        } catch (err) {
+          listEl.innerHTML = `<span style="font-size:12px;color:var(--danger)">${escapeHtml(err.message || "Error al cargar historial.")}</span>`;
+        }
+      }
+
+      async function restoreMesaVersion(targetVersion) {
+        if (!activeMesa) return;
+        const pinInput = document.getElementById("inpMesaActivePin");
+        const pin = mesaSessionPin || (pinInput ? pinInput.value.trim() : "");
+        if (activeMesa.requiresPin && !pin) {
+          setMesaFeedback("error", "Ingresa la clave de edición para restaurar una versión anterior.");
+          if (pinInput) pinInput.focus();
+          return;
+        }
+        if (!confirm(`¿Restaurar la mesa ${activeMesa.codigo} a la versión ${targetVersion}? Se creará una nueva versión con ese contenido.`)) return;
+
+        const author = getSavedAuthorName() || "Equipo docente";
+        setMesaFeedback("info", `Restaurando versión ${targetVersion}...`);
+        try {
+          const res = await callMesasApi({
+            action: "restore",
+            codigo: activeMesa.codigo,
+            targetVersion: Number(targetVersion),
+            autor: author,
+            pin: pin
+          });
+          if (!res || !res.ok || !res.mesa) {
+            setMesaFeedback("error", (res && res.error) || "No se pudo restaurar esa versión.");
+            return;
+          }
+          const m = res.mesa;
+          const applied = applyScenarioPatch(JSON.parse(m.payload), m.asignatura);
+          suppressMesaDirty = true;
+          state = deepClone(applied.dataset);
+          clearSelection();
+          persistState();
+          suppressMesaDirty = false;
+
+          activeMesa.version = Number(m.version);
+          activeMesa.ultimoAutor = m.ultimoAutor;
+          activeMesa.actualizadoUtc = m.actualizadoUtc;
+          activeMesa.dirty = false;
+          activeMesa.remoteUpdate = null;
+          saveActiveMesaLocal();
+          updateMesaStatusBar();
+          renderMesaModalActivePane();
+          if (graphState && graphState.initialized) syncGraphFromState();
+          renderAll();
+          loadMesaHistory();
+          setMesaFeedback("success", `Versión ${targetVersion} restaurada como v${m.version}.`);
+          showToast(`Versión ${targetVersion} restaurada`);
+        } catch (err) {
+          setMesaFeedback("error", err.message || "Error al restaurar versión.");
+        }
+      }
+
+      function leaveActiveMesa() {
+        if (!activeMesa) return;
+        if (activeMesa.dirty && !confirm("Tienes cambios sin guardar en la mesa. ¿Salir de todas formas? (Tus cambios seguirán en este navegador)")) {
+          return;
+        }
+        activeMesa = null;
+        mesaSessionPin = "";
+        saveActiveMesaLocal();
+        updateMesaStatusBar();
+        renderMesaModalActivePane();
+        setMesaFeedback("info", "Saliste de la mesa de trabajo. Tu tablero local permanece disponible.");
+      }
+
+      async function checkIncomingHashProposal() {
+        const hash = window.location.hash || "";
+        const m = hash.match(/propuesta=([^&]+)/i);
+        if (!m) return false;
+        try {
+          const patch = await decodeProposalFromHash(decodeURIComponent(m[1]));
+          const res = applyScenarioPatch(patch, activeSubjectId);
+          if (res.subjectId !== activeSubjectId) {
+            switchSubject(res.subjectId, { silent: true });
+          }
+          if (window.history && window.history.replaceState) {
+            window.history.replaceState(null, "", window.location.href.split("#")[0]);
+          }
+          openReceivedProposalModal({
+            dataset: res.dataset,
+            subjectId: res.subjectId,
+            meta: res.meta,
+            sourceLabel: "Enlace compartido"
+          });
+          return true;
+        } catch (err) {
+          showToast("No se pudo abrir el enlace de propuesta: " + (err.message || "formato inválido"));
+          return false;
+        }
+      }
+
+      function initCollaborationFeatures() {
+        const advSummary = document.querySelector("#ddAdvancedOptions > summary");
+        if (advSummary) {
+          advSummary.addEventListener("click", (e) => e.stopPropagation());
+        }
+
+        document.getElementById("ddActionShareUrl").onclick = () => { closeAllDropdowns(); openShareUrlModal(); };
+        document.getElementById("ddActionOpenColleague").onclick = () => { closeAllDropdowns(); openColleagueProposalModal(); };
+        document.getElementById("ddActionOpenMesa").onclick = () => { closeAllDropdowns(); openMesaModal(); };
+        document.getElementById("ddActionPrintActa").onclick = () => { closeAllDropdowns(); printProposalReport(); };
+        document.getElementById("ddActionExportExcel").onclick = () => { closeAllDropdowns(); exportExcelCsv(); };
+
+        document.getElementById("btnMesaTrabajo").onclick = () => openMesaModal();
+        document.getElementById("btnMeetingPrint").onclick = () => printProposalReport();
+        document.getElementById("btnMeetingExit").onclick = () => toggleMeetingMode(false);
+
+        document.getElementById("btnMesaBarSave").onclick = () => saveActiveMesa();
+        document.getElementById("btnMesaBarManage").onclick = () => openMesaModal("active");
+        document.getElementById("btnMesaBarLeave").onclick = () => leaveActiveMesa();
+        document.getElementById("btnMesaBarCopyLink").onclick = () => {
+          if (!activeMesa) return;
+          const url = `${getCleanBaseUrl()}?mesa=${encodeURIComponent(activeMesa.codigo)}`;
+          copyTextToClipboard(url, document.getElementById("btnMesaBarCopyLink"));
+          showToast("Enlace permanente de la mesa copiado");
+        };
+        document.getElementById("btnMesaBarUpdateRemote").onclick = () => {
+          if (activeMesa && activeMesa.remoteUpdate && activeMesa.remoteUpdate.mesa) {
+            const m = activeMesa.remoteUpdate.mesa;
+            const applied = applyScenarioPatch(JSON.parse(m.payload), m.asignatura);
+            openReceivedProposalModal({
+              dataset: applied.dataset,
+              subjectId: applied.subjectId,
+              meta: { nombre: `${m.nombreMesa} (v${m.version})`, autor: m.ultimoAutor, descripcion: m.resumenCambios },
+              sourceLabel: `Mesa ${m.codigo} · v${m.version}`,
+              remoteUpdateMesa: m
+            });
+          } else {
+            refreshActiveMesa(true);
+          }
+        };
+
+        // Modal Guardar propuesta
+        document.getElementById("btnCloseGuardarPropuesta").onclick = () => closeModalById("modalGuardarPropuesta");
+        document.getElementById("btnCancelGuardarPropuesta").onclick = () => closeModalById("modalGuardarPropuesta");
+        document.getElementById("formGuardarPropuesta").onsubmit = (e) => {
+          e.preventDefault();
+          const name = document.getElementById("inpSavePropNombre").value.trim();
+          if (!name) return;
+          const author = document.getElementById("inpSavePropAutor").value.trim();
+          const note = document.getElementById("inpSavePropNota").value.trim();
+          if (author) saveAuthorName(author);
+
+          const key = "cfg_" + Date.now().toString(36);
+          savedConfigs[key] = {
+            name,
+            author,
+            note,
+            savedAt: new Date().toISOString().slice(0, 10),
+            data: deepClone(state)
+          };
+          persistSavedConfigs();
+          renderScenariosDropdown();
+          closeModalById("modalGuardarPropuesta");
+          showToast(`Propuesta "${name}" guardada`);
+        };
+
+        // Modal Compartir por enlace
+        document.getElementById("btnCloseCompartirEnlace").onclick = () => closeModalById("modalCompartirEnlace");
+        document.getElementById("btnCancelCompartirEnlace").onclick = () => closeModalById("modalCompartirEnlace");
+        document.getElementById("btnGenerarEnlace").onclick = async () => {
+          await refreshShareLinkOutput();
+          const st = document.getElementById("lblShareStats");
+          if (st) st.textContent = `${st.textContent} · Actualizado`;
+        };
+        document.getElementById("btnCopyShareUrl").onclick = async () => {
+          await refreshShareLinkOutput();
+          const url = document.getElementById("txtShareUrl").value;
+          if (url) {
+            copyTextToClipboard(url, document.getElementById("btnCopyShareUrl"));
+            showToast("Enlace de propuesta copiado");
+          }
+        };
+
+        // Modal Abrir propuesta de un colega
+        document.getElementById("btnCloseAbrirPropuesta").onclick = () => closeModalById("modalAbrirPropuesta");
+        document.getElementById("btnCancelAbrirPropuesta").onclick = () => closeModalById("modalAbrirPropuesta");
+        document.getElementById("btnOpenProposalFromLink").onclick = () => {
+          handleOpenColleagueInput(document.getElementById("inpOpenProposalLink").value);
+        };
+        document.getElementById("btnChooseColleagueFile").onclick = () => {
+          document.getElementById("fileOpenColleagueInput").click();
+        };
+        document.getElementById("fileOpenColleagueInput").onchange = (e) => {
+          handleColleagueFileObject(e.target.files[0]);
+          e.target.value = "";
+        };
+        const dropEl = document.getElementById("dropProposalFile");
+        if (dropEl) {
+          dropEl.addEventListener("dragover", (e) => { e.preventDefault(); dropEl.classList.add("drag-over"); });
+          dropEl.addEventListener("dragleave", () => dropEl.classList.remove("drag-over"));
+          dropEl.addEventListener("drop", (e) => {
+            e.preventDefault();
+            dropEl.classList.remove("drag-over");
+            if (e.dataTransfer.files && e.dataTransfer.files[0]) {
+              handleColleagueFileObject(e.dataTransfer.files[0]);
+            }
+          });
+        }
+
+        // Modal Propuesta recibida
+        document.getElementById("btnClosePropuestaRecibida").onclick = () => closeModalById("modalPropuestaRecibida");
+
+        // Modal Mesa de trabajo
+        document.getElementById("btnCloseMesaModal").onclick = () => closeModalById("modalMesaTrabajo");
+        document.getElementById("btnCancelMesaModal").onclick = () => closeModalById("modalMesaTrabajo");
+        document.querySelectorAll("[data-mesa-tab]").forEach(b => {
+          b.onclick = () => { setMesaFeedback(null, ""); switchMesaTab(b.dataset.mesaTab); };
+        });
+        document.getElementById("btnMesaJoinSubmit").onclick = () => {
+          joinMesaByCode(
+            document.getElementById("inpMesaJoinCode").value,
+            document.getElementById("inpMesaJoinAuthor").value,
+            document.getElementById("inpMesaJoinPin").value
+          );
+        };
+        document.getElementById("btnMesaCreateSubmit").onclick = () => {
+          createNewMesa(
+            document.getElementById("inpMesaCreateName").value,
+            document.getElementById("inpMesaCreateAuthor").value,
+            document.getElementById("inpMesaCreatePin").value
+          );
+        };
+        document.getElementById("btnMesaCopyFixedUrl").onclick = () => {
+          const val = document.getElementById("txtMesaFixedUrl").value;
+          if (val) {
+            copyTextToClipboard(val, document.getElementById("btnMesaCopyFixedUrl"));
+            showToast("Enlace de mesa copiado");
+          }
+        };
+        document.getElementById("btnMesaModalSave").onclick = () => saveActiveMesa();
+        document.getElementById("btnMesaModalRefresh").onclick = () => refreshActiveMesa(true);
+        document.getElementById("btnMesaModalLeave").onclick = () => leaveActiveMesa();
+        document.getElementById("btnMesaLoadHistory").onclick = () => loadMesaHistory();
+
+        document.getElementById("btnSaveMesaEndpoint").onclick = () => {
+          const val = (document.getElementById("inpMesaEndpointOverride").value || "").trim();
+          if (!/^https?:\/\//i.test(val)) {
+            setMesaFeedback("error", "Ingresa una URL válida que empiece por https://");
+            return;
+          }
+          try { localStorage.setItem(STORAGE_KEY_MESAS_ENDPOINT, val); } catch (e) {}
+          document.getElementById("mesaEndpointWarning").classList.add("is-hidden");
+          setMesaFeedback("success", "Servicio de mesas conectado en este navegador.");
+        };
+        document.getElementById("btnClearMesaEndpoint").onclick = () => {
+          try { localStorage.removeItem(STORAGE_KEY_MESAS_ENDPOINT); } catch (e) {}
+          document.getElementById("inpMesaEndpointOverride").value = "";
+          document.getElementById("mesaEndpointWarning").classList.toggle("is-hidden", !!resolveMesasEndpoint());
+          setMesaFeedback("info", "Configuración local limpiada.");
+        };
+
+        // Cerrar modales al hacer clic fuera
+        ["modalGuardarPropuesta", "modalCompartirEnlace", "modalAbrirPropuesta", "modalPropuestaRecibida", "modalMesaTrabajo"].forEach(id => {
+          const m = document.getElementById(id);
+          if (m) m.addEventListener("click", (e) => { if (e.target === m) closeModalById(id); });
+        });
+
+        window.addEventListener("hashchange", () => { checkIncomingHashProposal(); });
+
+        // Restaurar mesa o procesar parámetros iniciales (?mesa= / #propuesta=)
+        const qpMesa = (() => {
+          try { return new URLSearchParams(window.location.search).get("mesa") || ""; } catch (e) { return ""; }
+        })();
+
+        if (qpMesa && resolveMesasEndpoint()) {
+          const savedName = getSavedAuthorName();
+          if (savedName) {
+            joinMesaByCode(qpMesa, savedName, "", { fromUrl: true });
+          } else {
+            openMesaModal("join", qpMesa.toUpperCase());
+            setMesaFeedback("info", `Te invitaron a la mesa ${qpMesa.toUpperCase()}. Escribe tu nombre y presiona "Entrar a la mesa".`);
+          }
+        } else {
+          const restoredMesa = loadActiveMesaLocal();
+          if (restoredMesa) {
+            activeMesa = restoredMesa;
+            updateMesaStatusBar();
+            if (resolveMesasEndpoint()) refreshActiveMesa(false);
+          }
+        }
+
+        checkIncomingHashProposal();
+
+        if (mesaPollTimer) clearInterval(mesaPollTimer);
+        mesaPollTimer = setInterval(async () => {
+          if (!activeMesa || document.hidden || !resolveMesasEndpoint() || mesaPollInFlight) return;
+          mesaPollInFlight = true;
+          try { await refreshActiveMesa(false); } finally { mesaPollInFlight = false; }
+        }, MESAS_CONFIG.pollIntervalMs);
+      }
+
       // INICIALIZACIÓN
       initDropdownWraps();
       updateHeaderSubjectUI();
       renderSubjectDropdown();
       renderEvalDropdown();
       renderScenariosDropdown();
+      initCollaborationFeatures();
       renderAll();
     })();
   </script>
